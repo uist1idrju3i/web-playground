@@ -1,5 +1,6 @@
 import { checkRequirements } from '/library/js/requirements.js';
 import { snippetGroups } from '/mruby-wasm/snippets.js';
+import { base64UrlDecode, base64UrlEncode } from '/mruby-wasm/share-codec.js';
 
 const els = {
   requirements: document.querySelector('#requirements'),
@@ -538,7 +539,7 @@ async function runCurrent() {
   runTimer = setInterval(() => {
     els.vmState.textContent = `running ${((performance.now() - runStartedAt) / 1000).toFixed(1)}s`;
   }, 100);
-  ensureAudio();
+  if (/\bStage\.beep\b/.test(source)) ensureAudio();
   let outcome;
   try {
     outcome = await send('eval', { code: source });
@@ -589,20 +590,6 @@ els.resetStage.addEventListener('click', async () => {
 });
 
 /* ---------- share ---------- */
-
-function base64UrlEncode(text) {
-  const bytes = new TextEncoder().encode(text);
-  let binary = '';
-  for (const b of bytes) binary += String.fromCharCode(b);
-  return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
-}
-
-function base64UrlDecode(encoded) {
-  const pad = '='.repeat((4 - (encoded.length % 4)) % 4);
-  const binary = atob(encoded.replaceAll('-', '+').replaceAll('_', '/') + pad);
-  const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
-}
 
 els.shareButton.addEventListener('click', async () => {
   const encoded = base64UrlEncode(code());
