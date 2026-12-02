@@ -1,0 +1,11 @@
+# Cross-build configuration for the browser mruby playground.
+# The build intentionally excludes command-line binaries; host.c embeds libmruby.
+MRuby::CrossBuild.new('mruby-wasm') do |conf|
+  conf.toolchain :emscripten
+
+  conf.gembox 'stdlib'
+  conf.gembox 'stdlib-ext'
+  conf.gembox 'stdlib-io'
+  conf.gembox 'math'
+  conf.gembox 'metaprog'
+end

@@ -16,6 +16,7 @@ export default [
       'public_html/library/wasm/toolchains/**',
       'public_html/tsumiki/vendor/**',
       'public_html/ruby-wasm/vendor/**',
+      'public_html/mruby-wasm/mruby-playground.js',
     ],
   },
   js.configs.recommended,
