@@ -117,6 +117,17 @@ test('click callback returns from the page into mruby', async ({ page }) => {
   await assertClean(page, diagnostics);
 });
 
+test('frame callback re-enters mruby repeatedly', async ({ page }) => {
+  const diagnostics = await collectDiagnostics(page);
+  await page.goto('/mruby-wasm/');
+  await waitForBoot(page);
+
+  await page.locator('#snippet-select').selectOption('pulse');
+  await expect(page.locator('#stage-out')).toContainText('frame 30', { timeout: 5_000 });
+  await expect(page.locator('#stage-out')).toContainText('frame 60', { timeout: 5_000 });
+  await assertClean(page, diagnostics);
+});
+
 test('canvas snippet paints pixels through the stage bridge', async ({ page }) => {
   const diagnostics = await collectDiagnostics(page);
   await page.goto('/mruby-wasm/');

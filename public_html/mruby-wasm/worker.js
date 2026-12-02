@@ -156,7 +156,7 @@ async function handle(message) {
     case 'eval':
       return evalRuby(String(message.code ?? ''));
     case 'callback':
-      return { ok: true, outcome: callbackRuby(message.id, message.payload) };
+      return { ok: true, outcome: callbackRuby(message.callbackId, message.payload) };
     case 'reset-stage':
       Module._mrb_pg_reset_stage();
       return { ok: true };

@@ -94,7 +94,7 @@ function bootStage(stage) {
   const index = order.indexOf(stage);
   for (const li of els.bootSteps) {
     const liIndex = order.indexOf(li.dataset.stage);
-    li.classList.toggle('is-done', liIndex < index);
+    li.classList.toggle('is-done', liIndex < index || (stage === 'ready' && liIndex === index));
     li.classList.toggle('is-active', liIndex === index);
   }
   els.bootStatus.textContent = stage;
@@ -224,7 +224,7 @@ function describeCallbackOutcome(outcome) {
 
 function dispatchStageCallback(eventName, id, payload) {
   if (!worker || state === 'dead' || state === 'booting') return;
-  send('callback', { id, payload: String(payload ?? '') })
+  send('callback', { callbackId: id, payload: String(payload ?? '') })
     .then((result) => describeCallbackOutcome(result.outcome))
     .catch(() => {});
 }
@@ -242,7 +242,7 @@ function frameTick(time) {
   const dispatches = [...stageListeners.frame.keys()].map(
     (id) =>
       new Promise((resolve) => {
-        send('callback', { id, payload: String(Math.round(time)) })
+        send('callback', { callbackId: id, payload: String(Math.round(time)) })
           .then((result) => describeCallbackOutcome(result.outcome))
           .catch(() => {})
           .finally(resolve);
@@ -333,6 +333,7 @@ async function boot() {
     renderBootMetrics(info);
     setVmState('ready');
     els.irbLog.replaceChildren();
+    runCount = 0;
     refreshFs();
     if (els.bootPanel?.tagName === 'DETAILS') els.bootPanel.open = false;
     if (!code().trim()) {
@@ -957,7 +958,7 @@ async function runCheck(row) {
     detail.hidden = false;
     detail.textContent =
       typeof result === 'object' ? JSON.stringify(result, null, 2) : String(result);
-    if (result === true) detail.textContent = 'passed';
+    if (result === true) detail.textContent = limit ? 'limited as documented' : 'passed';
   } catch (error) {
     chip.className = 'status-chip status-unsupported';
     chip.textContent = 'error';
