@@ -1,0 +1,1805 @@
+{
+  "generatedAt": "2026-12-02T22:13:43.479Z",
+  "repeatsRequested": 5,
+  "browser": "chromium",
+  "records": 10,
+  "successfulRecords": 10,
+  "engines": {
+    "mruby": {
+      "runs": 5,
+      "failures": 0,
+      "bootMs": {
+        "min": 57.30000000074506,
+        "q1": 57.60000000055879,
+        "median": 62.59999999962747,
+        "q3": 72,
+        "max": 74.40000000037253,
+        "iqr": 14.399999999441206
+      },
+      "memory": {
+        "afterBoot": {
+          "min": 17170432,
+          "q1": 17170432,
+          "median": 17170432,
+          "q3": 17170432,
+          "max": 17170432,
+          "iqr": 0
+        },
+        "afterWorkloads": {
+          "min": 17170432,
+          "q1": 17170432,
+          "median": 17170432,
+          "q3": 17170432,
+          "max": 17170432,
+          "iqr": 0
+        },
+        "afterGc": {
+          "min": 17170432,
+          "q1": 17170432,
+          "median": 17170432,
+          "q3": 17170432,
+          "max": 17170432,
+          "iqr": 0
+        },
+        "afterAllocation": {
+          "min": 17170432,
+          "q1": 17170432,
+          "median": 17170432,
+          "q3": 17170432,
+          "max": 17170432,
+          "iqr": 0
+        },
+        "afterReleaseGc": {
+          "min": 17170432,
+          "q1": 17170432,
+          "median": 17170432,
+          "q3": 17170432,
+          "max": 17170432,
+          "iqr": 0
+        }
+      },
+      "workloads": {
+        "fib-recursive": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.0449998378753662,
+            "q1": 0.04549992084503175,
+            "median": 0.0500001907348633,
+            "q3": 0.06250011920928955,
+            "max": 0.064000129699707,
+            "iqr": 0.0170001983642578
+          },
+          "roundTripMs": {
+            "min": 45.59999999962747,
+            "q1": 45.75,
+            "median": 50.69999999925494,
+            "q3": 62.60000000055879,
+            "max": 63.80000000074506,
+            "iqr": 16.850000000558794
+          }
+        },
+        "integer-loop": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.23799991607666,
+            "q1": 0.2394999265670775,
+            "median": 0.246999979019165,
+            "q3": 0.2604998350143435,
+            "max": 0.271999835968018,
+            "iqr": 0.020999908447265986
+          },
+          "roundTripMs": {
+            "min": 237.5,
+            "q1": 239.25,
+            "median": 247.19999999925494,
+            "q3": 261.2499999990687,
+            "max": 272.69999999925494,
+            "iqr": 21.999999999068677
+          }
+        },
+        "array-enum": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.062000036239624,
+            "q1": 0.062000036239624,
+            "median": 0.062999963760376,
+            "q3": 0.06450009346008301,
+            "max": 0.065000057220459,
+            "iqr": 0.002500057220459005
+          },
+          "roundTripMs": {
+            "min": 62.399999998509884,
+            "q1": 62.549999999813735,
+            "median": 63.30000000074506,
+            "q3": 64.84999999962747,
+            "max": 65.69999999925494,
+            "iqr": 2.2999999998137355
+          }
+        },
+        "string-build": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.0109999179840088,
+            "q1": 0.01100003719329835,
+            "median": 0.0110001564025879,
+            "q3": 0.01299989223480225,
+            "max": 0.0130000114440918,
+            "iqr": 0.0019998550415038993
+          },
+          "roundTripMs": {
+            "min": 11.800000000745058,
+            "q1": 11.900000000372529,
+            "median": 12,
+            "q3": 12.350000000558794,
+            "max": 12.400000000372529,
+            "iqr": 0.4500000001862645
+          }
+        },
+        "hash-access": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.0629997253417969,
+            "q1": 0.06299984455108645,
+            "median": 0.0630002021789551,
+            "q3": 0.06400001049041745,
+            "max": 0.064000129699707,
+            "iqr": 0.0010001659393309992
+          },
+          "roundTripMs": {
+            "min": 63.09999999962747,
+            "q1": 63.25,
+            "median": 63.80000000074506,
+            "q3": 64.20000000018626,
+            "max": 64.30000000074506,
+            "iqr": 0.9500000001862645
+          }
+        },
+        "object-alloc": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.0769999027252197,
+            "q1": 0.07749998569488525,
+            "median": 0.0820000171661377,
+            "q3": 0.08249998092651364,
+            "max": 0.0829999446868896,
+            "iqr": 0.00499999523162839
+          },
+          "roundTripMs": {
+            "min": 77.5,
+            "q1": 77.75,
+            "median": 81.90000000037253,
+            "q3": 82.84999999962747,
+            "max": 83.59999999962747,
+            "iqr": 5.099999999627471
+          }
+        },
+        "exception": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.00900006294250488,
+            "q1": 0.00900006294250488,
+            "median": 0.00900006294250488,
+            "q3": 0.00950014591217039,
+            "max": 0.0100002288818359,
+            "iqr": 0.00050008296966551
+          },
+          "roundTripMs": {
+            "min": 8.699999999254942,
+            "q1": 8.799999999813735,
+            "median": 9,
+            "q3": 9.25,
+            "max": 9.5,
+            "iqr": 0.4500000001862645
+          }
+        },
+        "fiber": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.00499987602233887,
+            "q1": 0.00499987602233887,
+            "median": 0.00499987602233887,
+            "q3": 0.006999969482421875,
+            "max": 0.00899982452392578,
+            "iqr": 0.002000093460083005
+          },
+          "roundTripMs": {
+            "min": 4.700000001117587,
+            "q1": 4.700000001117587,
+            "median": 4.700000001117587,
+            "q3": 7.150000000372529,
+            "max": 9.300000000745058,
+            "iqr": 2.449999999254942
+          }
+        },
+        "regexp": {
+          "successes": 0,
+          "failures": 5,
+          "rubySeconds": {
+            "min": null,
+            "q1": null,
+            "median": null,
+            "q3": null,
+            "max": null,
+            "iqr": null
+          },
+          "roundTripMs": {
+            "min": 0,
+            "q1": 0.049999999813735485,
+            "median": 0.09999999962747097,
+            "q3": 0.15000000037252903,
+            "max": 0.19999999925494194,
+            "iqr": 0.10000000055879354
+          }
+        },
+        "file-io": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.000999927520751953,
+            "q1": 0.0014998912811279314,
+            "median": 0.00199985504150391,
+            "q3": 0.00199997425079346,
+            "max": 0.00200009346008301,
+            "iqr": 0.0005000829696655286
+          },
+          "roundTripMs": {
+            "min": 1.700000001117587,
+            "q1": 1.7500000009313226,
+            "median": 1.8999999985098839,
+            "q3": 2,
+            "max": 2,
+            "iqr": 0.24999999906867743
+          }
+        }
+      },
+      "probes": {
+        "core-class-block": {
+          "group": "language",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "pattern-matching": {
+          "group": "language",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "endless-method": {
+          "group": "language",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "method-missing": {
+          "group": "language",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "eval": {
+          "group": "language",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "defined-keyword": {
+          "group": "language",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "refinements": {
+          "group": "language",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "fiber": {
+          "group": "execution",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "thread": {
+          "group": "execution",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"NameError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"NameError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "sleep": {
+          "group": "execution",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "gc-start": {
+          "group": "execution",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "objectspace": {
+          "group": "execution",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"ArgumentError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"ArgumentError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "integer-large": {
+          "group": "types",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "1208925819614629174706176",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "1208925819614629174706176",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "float": {
+          "group": "types",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "0.3",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "0.3",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "rational": {
+          "group": "types",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"1/3\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"1/3\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "complex": {
+          "group": "types",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"1.0+2.0i\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"1.0+2.0i\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "set": {
+          "group": "types",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "2",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "2",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "struct": {
+          "group": "types",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "utf8-length": {
+          "group": "strings",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "9",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "9",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "unicode-upcase": {
+          "group": "strings",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"\\xc3\\xa5\\xc3\\x9f\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"\\xc3\\xa5\\xc3\\x9f\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "encoding-class": {
+          "group": "strings",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"NameError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"NameError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "regexp": {
+          "group": "strings",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"NameError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"NameError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "require-json": {
+          "group": "stdlib",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "time": {
+          "group": "stdlib",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "date": {
+          "group": "stdlib",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "benchmark-module": {
+          "group": "stdlib",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "digest": {
+          "group": "stdlib",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "base64": {
+          "group": "stdlib",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "file-io": {
+          "group": "io",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "dir-glob": {
+          "group": "io",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "socket": {
+          "group": "io",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"NoMethodError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        },
+        "marshal": {
+          "group": "stdlib",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "\"NameError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            },
+            {
+              "ok": true,
+              "value": "\"NameError\"",
+              "error": {
+                "name": "",
+                "message": ""
+              }
+            }
+          ]
+        }
+      }
+    },
+    "ruby": {
+      "runs": 5,
+      "failures": 0,
+      "bootMs": {
+        "min": 737.7999999988824,
+        "q1": 748.1499999994412,
+        "median": 778,
+        "q3": 890.1999999992549,
+        "max": 958,
+        "iqr": 142.04999999981374
+      },
+      "memory": {
+        "afterBoot": {
+          "min": 72876032,
+          "q1": 72876032,
+          "median": 72876032,
+          "q3": 72876032,
+          "max": 72876032,
+          "iqr": 0
+        },
+        "afterWorkloads": {
+          "min": 77594624,
+          "q1": 77594624,
+          "median": 77594624,
+          "q3": 77594624,
+          "max": 77594624,
+          "iqr": 0
+        },
+        "afterGc": {
+          "min": 77594624,
+          "q1": 77594624,
+          "median": 77594624,
+          "q3": 77594624,
+          "max": 77594624,
+          "iqr": 0
+        },
+        "afterAllocation": {
+          "min": 79626240,
+          "q1": 79626240,
+          "median": 79626240,
+          "q3": 79626240,
+          "max": 79626240,
+          "iqr": 0
+        },
+        "afterReleaseGc": {
+          "min": 79626240,
+          "q1": 79626240,
+          "median": 79626240,
+          "q3": 79626240,
+          "max": 79626240,
+          "iqr": 0
+        }
+      },
+      "workloads": {
+        "fib-recursive": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.018000125885009766,
+            "q1": 0.0205000638961792,
+            "median": 0.03699994087219238,
+            "q3": 0.041499972343444824,
+            "max": 0.046000003814697266,
+            "iqr": 0.020999908447265625
+          },
+          "roundTripMs": {
+            "min": 18,
+            "q1": 22.299999999813735,
+            "median": 37.40000000037253,
+            "q3": 41.90000000037253,
+            "max": 46.20000000111759,
+            "iqr": 19.600000000558794
+          }
+        },
+        "integer-loop": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.10699987411499023,
+            "q1": 0.11899983882904053,
+            "median": 0.16100001335144043,
+            "q3": 0.17600011825561523,
+            "max": 0.17600011825561523,
+            "iqr": 0.05700027942657471
+          },
+          "roundTripMs": {
+            "min": 107.29999999888241,
+            "q1": 119.20000000018626,
+            "median": 164.19999999925494,
+            "q3": 176.25000000093132,
+            "max": 176.7000000011176,
+            "iqr": 57.05000000074506
+          }
+        },
+        "array-enum": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.026999711990356445,
+            "q1": 0.027499794960021973,
+            "median": 0.048999786376953125,
+            "q3": 0.07149994373321533,
+            "max": 0.08899998664855957,
+            "iqr": 0.04400014877319336
+          },
+          "roundTripMs": {
+            "min": 27.59999999962747,
+            "q1": 27.799999999813735,
+            "median": 49.59999999962747,
+            "q3": 72.95000000018626,
+            "max": 91.29999999888241,
+            "iqr": 45.15000000037253
+          }
+        },
+        "string-build": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.013999700546264648,
+            "q1": 0.014499783515930176,
+            "median": 0.015000104904174805,
+            "q3": 0.029999971389770508,
+            "max": 0.032000064849853516,
+            "iqr": 0.015500187873840332
+          },
+          "roundTripMs": {
+            "min": 14.700000001117587,
+            "q1": 14.850000000558794,
+            "median": 15.099999999627471,
+            "q3": 30.799999999813735,
+            "max": 32.5,
+            "iqr": 15.949999999254942
+          }
+        },
+        "hash-access": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.09499979019165039,
+            "q1": 0.09650003910064697,
+            "median": 0.09900021553039551,
+            "q3": 0.13999998569488525,
+            "max": 0.14499998092651367,
+            "iqr": 0.04349994659423828
+          },
+          "roundTripMs": {
+            "min": 95.20000000111759,
+            "q1": 96.55000000074506,
+            "median": 98.90000000037253,
+            "q3": 140.04999999981374,
+            "max": 145.5,
+            "iqr": 43.49999999906868
+          }
+        },
+        "object-alloc": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.09200000762939453,
+            "q1": 0.09200000762939453,
+            "median": 0.09399986267089844,
+            "q3": 0.09650015830993652,
+            "max": 0.09800028800964355,
+            "iqr": 0.004500150680541992
+          },
+          "roundTripMs": {
+            "min": 92.20000000111759,
+            "q1": 92.45000000018626,
+            "median": 95.30000000074506,
+            "q3": 97.40000000037253,
+            "max": 98.5,
+            "iqr": 4.9500000001862645
+          }
+        },
+        "exception": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.04999995231628418,
+            "q1": 0.05050003528594971,
+            "median": 0.051999807357788086,
+            "q3": 0.05299997329711914,
+            "max": 0.05299997329711914,
+            "iqr": 0.0024999380111694336
+          },
+          "roundTripMs": {
+            "min": 50.5,
+            "q1": 51,
+            "median": 51.69999999925494,
+            "q3": 53.44999999925494,
+            "max": 53.899999998509884,
+            "iqr": 2.449999999254942
+          }
+        },
+        "fiber": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.0409998893737793,
+            "q1": 0.0409998893737793,
+            "median": 0.0410001277923584,
+            "q3": 0.04200005531311035,
+            "max": 0.04200029373168945,
+            "iqr": 0.0010001659393310547
+          },
+          "roundTripMs": {
+            "min": 41.40000000037253,
+            "q1": 41.5,
+            "median": 41.79999999888241,
+            "q3": 42.14999999944121,
+            "max": 42.5,
+            "iqr": 0.6499999994412065
+          }
+        },
+        "regexp": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.0819997787475586,
+            "q1": 0.08249998092651367,
+            "median": 0.0839998722076416,
+            "q3": 0.08549988269805908,
+            "max": 0.08699989318847656,
+            "iqr": 0.00299990177154541
+          },
+          "roundTripMs": {
+            "min": 82.60000000149012,
+            "q1": 82.95000000111759,
+            "median": 83.90000000037253,
+            "q3": 85.84999999962747,
+            "max": 86.69999999925494,
+            "iqr": 2.899999998509884
+          }
+        },
+        "file-io": {
+          "successes": 5,
+          "failures": 0,
+          "rubySeconds": {
+            "min": 0.003000020980834961,
+            "q1": 0.0030001401901245117,
+            "median": 0.003999948501586914,
+            "q3": 0.004000067710876465,
+            "max": 0.004000186920166016,
+            "iqr": 0.0009999275207519531
+          },
+          "roundTripMs": {
+            "min": 3.699999999254942,
+            "q1": 3.699999999254942,
+            "median": 3.699999999254942,
+            "q3": 3.7999999998137355,
+            "max": 3.900000000372529,
+            "iqr": 0.10000000055879354
+          }
+        }
+      },
+      "probes": {
+        "core-class-block": {
+          "group": "language",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            }
+          ]
+        },
+        "pattern-matching": {
+          "group": "language",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            }
+          ]
+        },
+        "endless-method": {
+          "group": "language",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            }
+          ]
+        },
+        "method-missing": {
+          "group": "language",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            }
+          ]
+        },
+        "eval": {
+          "group": "language",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            }
+          ]
+        },
+        "defined-keyword": {
+          "group": "language",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "yes",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "yes",
+              "error": null
+            }
+          ]
+        },
+        "refinements": {
+          "group": "language",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            }
+          ]
+        },
+        "fiber": {
+          "group": "execution",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            }
+          ]
+        },
+        "thread": {
+          "group": "execution",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "NotImplementedError",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "NotImplementedError",
+              "error": null
+            }
+          ]
+        },
+        "sleep": {
+          "group": "execution",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            }
+          ]
+        },
+        "gc-start": {
+          "group": "execution",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            }
+          ]
+        },
+        "objectspace": {
+          "group": "execution",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "1",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "1",
+              "error": null
+            }
+          ]
+        },
+        "integer-large": {
+          "group": "types",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "1208925819614629174706176",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "1208925819614629174706176",
+              "error": null
+            }
+          ]
+        },
+        "float": {
+          "group": "types",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "0.3",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "0.3",
+              "error": null
+            }
+          ]
+        },
+        "rational": {
+          "group": "types",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "1/3",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "1/3",
+              "error": null
+            }
+          ]
+        },
+        "complex": {
+          "group": "types",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "1+2i",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "1+2i",
+              "error": null
+            }
+          ]
+        },
+        "set": {
+          "group": "types",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "2",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "2",
+              "error": null
+            }
+          ]
+        },
+        "struct": {
+          "group": "types",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            }
+          ]
+        },
+        "utf8-length": {
+          "group": "strings",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "3",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "3",
+              "error": null
+            }
+          ]
+        },
+        "unicode-upcase": {
+          "group": "strings",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "ÅSS",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "ÅSS",
+              "error": null
+            }
+          ]
+        },
+        "encoding-class": {
+          "group": "strings",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "UTF-8",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "UTF-8",
+              "error": null
+            }
+          ]
+        },
+        "regexp": {
+          "group": "strings",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "1",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "1",
+              "error": null
+            }
+          ]
+        },
+        "require-json": {
+          "group": "stdlib",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "{\"a\":1}",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "{\"a\":1}",
+              "error": null
+            }
+          ]
+        },
+        "time": {
+          "group": "stdlib",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            }
+          ]
+        },
+        "date": {
+          "group": "stdlib",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "2026-01-02",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "2026-01-02",
+              "error": null
+            }
+          ]
+        },
+        "benchmark-module": {
+          "group": "stdlib",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            }
+          ]
+        },
+        "digest": {
+          "group": "stdlib",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "ca978112",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "ca978112",
+              "error": null
+            }
+          ]
+        },
+        "base64": {
+          "group": "stdlib",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "aGk=",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "aGk=",
+              "error": null
+            }
+          ]
+        },
+        "file-io": {
+          "group": "io",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            }
+          ]
+        },
+        "dir-glob": {
+          "group": "io",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "42",
+              "error": null
+            }
+          ]
+        },
+        "socket": {
+          "group": "io",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "LoadError",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "LoadError",
+              "error": null
+            }
+          ]
+        },
+        "marshal": {
+          "group": "stdlib",
+          "consistent": true,
+          "successCount": 5,
+          "examples": [
+            {
+              "ok": true,
+              "value": "[42]",
+              "error": null
+            },
+            {
+              "ok": true,
+              "value": "[42]",
+              "error": null
+            }
+          ]
+        }
+      }
+    }
+  }
+}
