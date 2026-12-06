@@ -1,6 +1,8 @@
 # mruby.wasm Playground
 
-`/mruby-wasm/` runs the official mruby 4.0.0 C implementation in a browser Worker. It is a companion to `/ruby-wasm/`: that app shows CRuby on ruby.wasm, while this one shows mruby's smaller embeddable VM and the places where its feature set differs.
+`/mruby-wasm/` runs the official mruby 4.1.0 C implementation in a browser Worker. It is a companion to `/ruby-wasm/`: that app shows CRuby on ruby.wasm, while this one shows mruby's smaller embeddable VM and the places where its feature set differs.
+
+mruby 4.1 adds the built-in `Regexp`/`MatchData` engine, regexp-aware `String` methods such as `scan`/`sub`/`gsub`, brace-less `#$global` interpolation, improved pattern matching, and the POSIX-backed `Process.clock_gettime` API. The snippet gallery and feature matrix exercise these additions directly.
 
 ## How to use
 
@@ -20,7 +22,7 @@ The **Share** button encodes the editor contents in the URL fragment as `#c=...`
 | Orchestration     | `public_html/mruby-wasm/app.js`                       | Worker lifecycle, editor/history/share, stage canvas/audio/events, feature checks                            |
 | Worker protocol   | `public_html/mruby-wasm/worker.js`                    | Serializes boot/eval/callback/filesystem operations and captures result buffers                              |
 | Embedding ABI     | `wasm/apps/mruby-playground/host.c`                   | Creates `mrb_state`, evaluates source, structures errors, captures `puts`/`warn`, defines `Host` and `Stage` |
-| mruby build       | `wasm/apps/mruby-playground/build_config.rb`          | Emscripten cross-build with stdlib, stdlib-ext, stdlib-io, math, and metaprog gemboxes                       |
+| mruby build       | `wasm/apps/mruby-playground/build_config.rb`          | Emscripten cross-build with POSIX-ported stdlib, stdlib-ext, stdlib-io, math, and metaprog gemboxes          |
 | Generated runtime | `public_html/mruby-wasm/mruby-playground.js`, `.wasm` | Committed Emscripten output                                                                                  |
 
 The generated JavaScript is intentionally not module-based. The classic Worker preconfigures `self.Module`, calls `importScripts()`, and uses the exported C ABI. Evaluations are serialized through a promise chain because one `mrb_state` cannot safely run concurrent evaluations.
@@ -51,9 +53,9 @@ source "$EMSDK/emsdk_env.sh"
 scripts/build-mruby-wasm.sh
 ```
 
-The script clones mruby 4.0.0 at commit `831da26b9021de0369d17b71b5667e2941a1a32d` into `$HOME/.cache/web-playground/mruby-4.0.0`, builds the custom gembox, links `host.c`, copies the upstream MIT license, and writes the committed artifacts. `MRUBY_SOURCE_CACHE` can override the source cache location.
+The script clones mruby 4.1.0 at commit `ee059445af5fde67054fb5207482b72cc1d2e1aa` into `$HOME/.cache/web-playground/mruby-4.1.0`, builds the custom gembox, links `host.c`, copies the upstream MIT license, and writes the committed artifacts. `MRUBY_SOURCE_CACHE` can override the source cache location.
 
-Current output size is approximately 931 KiB wasm plus 90 KiB JavaScript glue. Rebuilding with the same toolchain produced identical SHA-256 bytes during implementation.
+Current output size is approximately 966 KiB wasm plus 91 KiB JavaScript glue. mruby objects are compiled with a final `-Oz` flag so the new regexp/process runtime stays within the artifact budget. Rebuilding with the same toolchain produced identical SHA-256 bytes during implementation.
 
 ## Intentional limitations
 
@@ -63,6 +65,7 @@ Current output size is approximately 931 KiB wasm plus 90 KiB JavaScript glue. R
 - TCP socket objects may exist through mruby-socket/Emscripten, but ordinary internet TCP is not available in the browser sandbox.
 - Files live in volatile MEMFS. Killing or restarting the Worker deletes them.
 - `$stdout.write` and other direct IO writes can bypass the high-level `puts`/`print`/`warn` capture shim.
+- Strings use mruby's byte-oriented mode. `MRB_UTF8_STRING` is not enabled because mruby 4.1.0's `String#insert` still treats indexes as byte offsets even when `length` reports characters.
 - `Time#strftime` and some CRuby conveniences are absent; prefer `Time.now.to_s` in snippets.
 - The app does not persist editor contents. URL fragments are the share mechanism.
 

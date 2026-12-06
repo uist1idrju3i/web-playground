@@ -67,7 +67,7 @@ test('mruby.wasm app boots the VM and runs the demo', async ({ page, baseURL }) 
   await expect(page.getByRole('heading', { name: 'mruby.wasm Playground' })).toBeVisible();
   await waitForBoot(page);
   await page.locator('#boot-panel').evaluate((el) => (el.open = true));
-  await expect(page.locator('#boot-metrics')).toContainText('mruby 4.0.0');
+  await expect(page.locator('#boot-metrics')).toContainText('mruby 4.1.0');
   await expect(page.locator('#boot-metrics')).toContainText('wasm32-emscripten');
   await expect(page.locator('body')).toHaveAttribute('data-app-ready', 'true');
   await expect(page.locator('.irb-entry').last()).toContainText('96 bars of sine');
@@ -158,6 +158,11 @@ test('feature matrix rows report support and documented limits', async ({ page }
   const threadRow = rows.filter({ hasText: 'Thread.new' });
   await threadRow.locator('.feature-run').click();
   await expect(threadRow.locator('.status-chip')).toContainText('limited', { timeout: 5_000 });
+  for (const name of ['Regexp named captures', 'String patterns', 'Process.clock_gettime']) {
+    const row = rows.filter({ hasText: name });
+    await row.locator('.feature-run').click();
+    await expect(row.locator('.status-chip')).toContainText('pass', { timeout: 5_000 });
+  }
   await assertClean(page, diagnostics);
 });
 

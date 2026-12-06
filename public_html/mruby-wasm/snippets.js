@@ -1,5 +1,5 @@
 // Snippet gallery: one click loads a runnable mruby program into the editor.
-// Every snippet is written for the official mruby 4.0.0 feature set.
+// Every snippet is written for the official mruby 4.1.0 feature set.
 
 export const snippetGroups = [
   {
@@ -25,7 +25,7 @@ puts "Hello, #{name} #{RUBY_VERSION}!"
       {
         id: 'pattern',
         title: 'Pattern matching',
-        note: 'mruby 4.0 supports case/in array patterns',
+        note: 'mruby supports case/in array patterns',
         code: `case ["circle", 12, 8]
 in [kind, x, y] if kind == "circle"
   "plot #{kind} at #{x},#{y}"
@@ -68,6 +68,37 @@ Wizard.new.freeze_ray("ice", "snow")
         code: `7.times { |i| puts " " * (7 - i) + "◆" * (2 * i + 1) }
 5.downto(0) { |i| puts " " * (7 - i) + "◆" * (2 * i + 1) }
 nil
+`,
+      },
+    ],
+  },
+  {
+    id: 'regexp41',
+    title: 'mruby 4.1 regexp',
+    items: [
+      {
+        id: 'regexp-captures',
+        title: 'Named captures',
+        note: 'the new built-in regexp engine supports named captures',
+        code: `match = /(?<word>ru)(?<digit>\\d)/.match("ru4")
+[match[:word], match[:digit], match.named_captures["word"]].join(" | ")
+`,
+      },
+      {
+        id: 'regexp-lookaround',
+        title: 'Lookahead and lookbehind',
+        note: 'fixed-length lookbehind and lookahead in patterns',
+        code: `text = "id=42; id=99"
+first = text[/(?<=id=)\\d+/]
+rest = text.gsub(/id=(?=99)/, "next=")
+[first, rest].join(" || ")
+`,
+      },
+      {
+        id: 'regexp-string-api',
+        title: 'String regexp APIs',
+        note: 'scan, split, sub, gsub, partition, and match? are available',
+        code: `"one two three".scan(/\\w+/).join(",") + " :: " + "a-b-c".split(/-/, 2).join("|")
 `,
       },
     ],

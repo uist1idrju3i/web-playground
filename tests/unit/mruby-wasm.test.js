@@ -61,7 +61,7 @@ test('mruby license and rebuild inputs are present', () => {
   );
   assert.match(
     readFileSync('scripts/build-mruby-wasm.sh', 'utf8'),
-    /831da26b9021de0369d17b71b5667e2941a1a32d/,
+    /ee059445af5fde67054fb5207482b72cc1d2e1aa/,
   );
   assert.match(readFileSync('wasm/apps/mruby-playground/host.c', 'utf8'), /mrb_pg_eval/);
 });

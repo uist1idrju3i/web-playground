@@ -58,7 +58,7 @@ test('Ruby.wasm app boots the VM and runs Ruby', async ({ page, baseURL }) => {
   await waitForBoot(page);
   // The boot panel auto-collapses once the VM is ready — expand it for metrics.
   await page.locator('#boot-panel').evaluate((el) => (el.open = true));
-  await expect(page.locator('#boot-metrics')).toContainText('ruby 3.4');
+  await expect(page.locator('#boot-metrics')).toContainText('ruby 4.0');
   await expect(page.locator('#boot-metrics')).toContainText('wasm32-wasi');
   await expect(page.locator('body')).toHaveAttribute('data-app-ready', 'true');
   await assertClean(page, diagnostics);
@@ -132,6 +132,16 @@ test('feature matrix rows report support status', async ({ page }) => {
   const threadRow = rows.filter({ hasText: 'Thread.new' });
   await threadRow.locator('.feature-run').click();
   await expect(threadRow.locator('.status-chip')).toContainText('limited', { timeout: 15_000 });
+  for (const name of ['Array#rfind', 'Logical line continuation', 'core Pathname']) {
+    const row = rows.filter({ hasText: name });
+    await row.locator('.feature-run').click();
+    await expect(row.locator('.status-chip')).toContainText('pass', { timeout: 15_000 });
+  }
+  const removedGemsRow = rows.filter({ hasText: 'benchmark / csv / base64' });
+  await removedGemsRow.locator('.feature-run').click();
+  await expect(removedGemsRow.locator('.status-chip')).toContainText('limited', {
+    timeout: 15_000,
+  });
   await assertClean(page, diagnostics);
 });
 

@@ -142,7 +142,7 @@ async function boot() {
     description: cstring('mrb_pg_description'),
     platform: 'wasm32-emscripten',
     engine: 'mruby',
-    version: '4.0.0',
+    version: '4.1.0',
     instantiateMs: Math.round(instantiateMs),
     totalMs: Math.round(performance.now() - started),
     wasmBytes: 0,

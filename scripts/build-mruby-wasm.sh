@@ -2,8 +2,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-MRUBY_VERSION="4.0.0"
-MRUBY_COMMIT="831da26b9021de0369d17b71b5667e2941a1a32d"
+MRUBY_VERSION="4.1.0"
+MRUBY_COMMIT="ee059445af5fde67054fb5207482b72cc1d2e1aa"
 MRUBY_CACHE="${MRUBY_SOURCE_CACHE:-$HOME/.cache/web-playground/mruby-$MRUBY_VERSION}"
 APP_DIR="$ROOT/wasm/apps/mruby-playground"
 OUT_DIR="$ROOT/public_html/mruby-wasm"
