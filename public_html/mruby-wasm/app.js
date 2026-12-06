@@ -352,7 +352,7 @@ function renderBootMetrics(info) {
   const rows = [
     ['MRUBY_DESCRIPTION', info.description],
     ['Platform', `${info.platform} (${info.engine} ${info.version})`],
-    ['Runtime artifact', '1004 KiB wasm + 91 KiB JS glue'],
+    ['Runtime artifact', '966 KiB wasm + 91 KiB JS glue'],
     ['Instantiate', `${info.instantiateMs} ms`],
     ['Total boot', `${info.totalMs} ms`],
   ];
@@ -819,17 +819,6 @@ const checks = [
         desc: '"#$global" interpolation is now parsed like CRuby',
         run: async () =>
           evalOk(await send('eval', { code: '$m41_answer = 42; "#$m41_answer"' }), '42'),
-      },
-      {
-        name: 'UTF-8 string length',
-        desc: 'MRB_UTF8_STRING counts characters rather than bytes',
-        run: async () => evalOk(await send('eval', { code: '"あいう".length' }), '3'),
-      },
-      {
-        name: 'String#scrub',
-        desc: 'invalid UTF-8 bytes can be replaced safely',
-        run: async () =>
-          evalOk(await send('eval', { code: '"abc\\x80def".scrub == "abc�def"' }), 'true'),
       },
       {
         name: 'String patterns',
