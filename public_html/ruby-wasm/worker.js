@@ -1,7 +1,7 @@
 'use strict';
 /* global importScripts */
 
-// Ruby VM host: boots @ruby/3.4-wasm-wasi inside a dedicated worker so that
+// Ruby VM host: boots @ruby/4.0-wasm-wasi inside a dedicated worker so that
 // long-running or blocking evals never freeze the page and can be terminated.
 
 const WASM_URL = '/ruby-wasm/ruby+stdlib.wasm.gz';

@@ -495,6 +495,64 @@ const checks = [
     ],
   },
   {
+    group: 'ruby 4.0 language',
+    items: [
+      {
+        name: 'Array#rfind',
+        desc: 'finds the last matching element without reversing first',
+        run: async () => evalOk(await send('eval', { code: '[1, 2, 3, 4].rfind(&:even?)' }), '4'),
+      },
+      {
+        name: 'Math.log1p / expm1',
+        desc: 'accurate small-value logarithm/exponential primitives',
+        run: async () =>
+          evalOk(
+            await send('eval', {
+              code: 'Math.expm1(Math.log1p(1)).round(6)',
+            }),
+            '1.0',
+          ),
+      },
+      {
+        name: 'String strip selectors',
+        desc: 'strip/lstrip/rstrip can remove a chosen character set',
+        run: async () => evalOk(await send('eval', { code: '"xxrubyxx".strip("x")' }), 'ruby'),
+      },
+      {
+        name: 'Logical line continuation',
+        desc: 'a line beginning with && or || continues the previous expression',
+        run: async () => evalOk(await send('eval', { code: 'ok = true\n  && false\nok' }), 'false'),
+      },
+      {
+        name: 'core Pathname',
+        desc: 'Pathname ships in core rather than as a stdlib-only feature',
+        run: async () =>
+          evalOk(
+            await send('eval', {
+              code: 'Pathname("/a/../b").cleanpath.to_s',
+            }),
+            '/b',
+          ),
+      },
+      {
+        name: 'core Set inspect',
+        desc: 'Set is core and inspects as Set[...] in Ruby 4.0',
+        run: async () => evalOk(await send('eval', { code: 'Set[1, 2].inspect' }), 'Set[1, 2]'),
+      },
+      {
+        name: 'Kernel#inspect privacy hook',
+        desc: 'instance_variables_to_inspect can hide sensitive ivars from inspect',
+        run: async () =>
+          evalOk(
+            await send('eval', {
+              code: 'class HiddenReport; def initialize; @public=1; @secret=2; end; def instance_variables_to_inspect = [:@public]; end; HiddenReport.new.inspect',
+            }),
+            '@public=1',
+          ),
+      },
+    ],
+  },
+  {
     group: 'stdio & stdin',
     items: [
       {

@@ -66,6 +66,53 @@ nil
     ],
   },
   {
+    id: 'ruby40',
+    title: 'Ruby 4.0 features',
+    items: [
+      {
+        id: 'ruby40-tour',
+        title: 'Core additions tour',
+        note: 'rfind, precise math, strip selectors, core Set, and core Pathname',
+        code: `{
+  reverse_find: [1, 2, 3, 4].rfind(&:even?),
+  exp_roundtrip: Math.expm1(Math.log1p(1)).round(6),
+  stripped: "xxrubyxx".strip("x"),
+  core_set: Set[1, 2],
+  clean_path: Pathname("/a/../b").cleanpath.to_s,
+}
+`,
+      },
+      {
+        id: 'ruby40-lines',
+        title: 'Logical line continuation',
+        note: 'multi-line boolean chains can now lead with && and ||',
+        code: `ready = true
+  && RUBY_VERSION.start_with?("4.")
+  && [1, 2, 3].rfind(&:odd?) == 3
+
+puts ready ? "Ruby 4.0 style chain works" : "chain failed"
+ready
+`,
+      },
+      {
+        id: 'ruby40-inspect',
+        title: 'Safer inspect output',
+        note: 'instance_variables_to_inspect keeps secrets out of logs',
+        code: `class ApiSession
+  def initialize
+    @user = "alice"
+    @token = "secret-token"
+  end
+
+  def instance_variables_to_inspect = [:@user]
+end
+
+ApiSession.new.inspect
+`,
+      },
+    ],
+  },
+  {
     id: 'internals',
     title: 'VM internals',
     items: [

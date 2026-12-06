@@ -352,7 +352,7 @@ function renderBootMetrics(info) {
   const rows = [
     ['MRUBY_DESCRIPTION', info.description],
     ['Platform', `${info.platform} (${info.engine} ${info.version})`],
-    ['Runtime artifact', '931 KiB wasm + 90 KiB JS glue'],
+    ['Runtime artifact', '966 KiB wasm + 91 KiB JS glue'],
     ['Instantiate', `${info.instantiateMs} ms`],
     ['Total boot', `${info.totalMs} ms`],
   ];
@@ -752,11 +752,11 @@ const checks = [
     ],
   },
   {
-    group: 'mruby 4.0 language',
+    group: 'mruby 4.0/4.1 language',
     items: [
       {
         name: 'Pattern matching',
-        desc: 'case/in array pattern, new in mruby 4.0',
+        desc: 'case/in array pattern, introduced in mruby 4.0',
         run: async () =>
           evalOk(
             await send('eval', { code: 'case [40, 2]; in [a, b]; a + b; else; 0; end' }),
@@ -780,6 +780,76 @@ const checks = [
             }),
             'boo|true',
           ),
+      },
+    ],
+  },
+  {
+    group: 'mruby 4.1 additions',
+    items: [
+      {
+        name: 'Regexp named captures',
+        desc: 'new built-in regexp engine with MatchData named access',
+        run: async () =>
+          evalOk(
+            await send('eval', {
+              code: 'm = /(?<word>ru)(?<digit>\\d)/.match("ru4"); [m[:word], m[:digit]].join("|")',
+            }),
+            'ru|4',
+          ),
+      },
+      {
+        name: 'Regexp lookbehind / lookahead',
+        desc: 'fixed-length lookbehind and lookahead are supported',
+        run: async () =>
+          evalOk(await send('eval', { code: '"id=42"[/(?<=id=)\\d+(?=;?)/]' }), '42'),
+      },
+      {
+        name: 'String regexp APIs',
+        desc: 'scan, split, sub, and gsub accept regexp patterns',
+        run: async () =>
+          evalOk(
+            await send('eval', {
+              code: '["one two".scan(/\\w+/).join(","), "a-b-c".split(/-/, 2).join("|")].join(" ")',
+            }),
+            'one,two a|b-c',
+          ),
+      },
+      {
+        name: 'Braceless interpolation',
+        desc: '"#$global" interpolation is now parsed like CRuby',
+        run: async () =>
+          evalOk(await send('eval', { code: '$m41_answer = 42; "#$m41_answer"' }), '42'),
+      },
+      {
+        name: 'String#scrub',
+        desc: 'invalid UTF-8 bytes can be replaced safely',
+        run: async () =>
+          evalOk(await send('eval', { code: '"x\\xffy".scrub.length == "x?y".length' }), 'true'),
+      },
+      {
+        name: 'String patterns',
+        desc: 'case/in accepts string patterns in mruby 4.1',
+        run: async () =>
+          evalOk(
+            await send('eval', { code: 'case "mruby"; in /ruby/; "matched"; else; "miss"; end' }),
+            'matched',
+          ),
+      },
+      {
+        name: 'Process.clock_gettime',
+        desc: 'POSIX HAL exposes a monotonic clock inside the worker',
+        run: async () =>
+          evalOk(
+            await send('eval', {
+              code: 'Process.clock_gettime(Process::CLOCK_MONOTONIC) >= 0',
+            }),
+            'true',
+          ),
+      },
+      {
+        name: 'Numbered block parameters',
+        desc: 'mruby 4.1 fixes numbered parameter reads',
+        run: async () => evalOk(await send('eval', { code: '(1..3).map { _1 * 2 }.sum' }), '12'),
       },
     ],
   },
