@@ -137,6 +137,11 @@ test('feature matrix rows report support status', async ({ page }) => {
     await row.locator('.feature-run').click();
     await expect(row.locator('.status-chip')).toContainText('pass', { timeout: 15_000 });
   }
+  const removedGemsRow = rows.filter({ hasText: 'benchmark / csv / base64' });
+  await removedGemsRow.locator('.feature-run').click();
+  await expect(removedGemsRow.locator('.status-chip')).toContainText('limited', {
+    timeout: 15_000,
+  });
   await assertClean(page, diagnostics);
 });
 

@@ -149,10 +149,11 @@ nil
       {
         id: 'bench',
         title: 'Benchmark',
-        code: `require "benchmark"
-t = Benchmark.measure { 30.times { (1..10_000).sum } }
-puts "measured #{t.real.round(4)}s of pure wasm-Ruby work"
-t.real
+        code: `started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+30.times { (1..10_000).sum }
+elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+puts "measured #{elapsed.round(4)}s of pure wasm-Ruby work"
+elapsed
 `,
       },
       {

@@ -648,21 +648,21 @@ const checks = [
           ),
       },
       {
-        name: 'require "yaml" / "csv" / "erb" / "base64"',
+        name: 'require "yaml" / "erb"',
         run: async () =>
           evalOk(
             await send('eval', {
-              code: '%w[yaml csv erb base64].map { |l| require l }; YAML.load("a: 1")["a"]',
+              code: '%w[yaml erb].map { |l| require l }; YAML.load("a: 1")["a"]',
             }),
             '1',
           ),
       },
       {
-        name: 'require "date" / "benchmark"',
+        name: 'require "date"',
         run: async () =>
           evalOk(
             await send('eval', {
-              code: 'require "date"; require "benchmark"; Date.today.year >= 2020',
+              code: 'require "date"; Date.today.year >= 2020',
             }),
             'true',
           ),
@@ -835,6 +835,17 @@ const checks = [
         name: 'Time.now',
         desc: 'WASI clock_realtime gives real wall-clock time',
         run: async () => evalOk(await send('eval', { code: 'Time.now.year >= 2025' }), 'true'),
+      },
+      {
+        name: 'benchmark / csv / base64 (documented limit)',
+        desc: 'Ruby 4.0 no longer ships these bundled gems inside the ruby.wasm stdlib artifact',
+        expectedLimit: true,
+        run: async () => {
+          const r = await send('eval', {
+            code: 'begin; require "benchmark"; require "csv"; require "base64"; "worked"; rescue LoadError; "limited"; end',
+          });
+          return evalOk(r, 'limited');
+        },
       },
       {
         name: 'Thread.new (documented limit)',
