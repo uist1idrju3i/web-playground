@@ -2,7 +2,7 @@
 
 `/mruby-wasm/` runs the official mruby 4.1.0 C implementation in a browser Worker. It is a companion to `/ruby-wasm/`: that app shows CRuby on ruby.wasm, while this one shows mruby's smaller embeddable VM and the places where its feature set differs.
 
-mruby 4.1 adds the built-in `Regexp`/`MatchData` engine, regexp-aware `String` methods such as `scan`/`sub`/`gsub`, `String#scrub`, brace-less `#$global` interpolation, improved pattern matching, and the POSIX-backed `Process.clock_gettime` API. The snippet gallery and feature matrix exercise these additions directly.
+mruby 4.1 adds the built-in `Regexp`/`MatchData` engine, regexp-aware `String` methods such as `scan`/`sub`/`gsub`, `String#scrub`, brace-less `#$global` interpolation, improved pattern matching, and the POSIX-backed `Process.clock_gettime` API. The build opts into `MRB_UTF8_STRING`, so string indexing/length and `scrub` use UTF-8 characters rather than bytes. The snippet gallery and feature matrix exercise these additions directly.
 
 ## How to use
 
@@ -55,7 +55,7 @@ scripts/build-mruby-wasm.sh
 
 The script clones mruby 4.1.0 at commit `ee059445af5fde67054fb5207482b72cc1d2e1aa` into `$HOME/.cache/web-playground/mruby-4.1.0`, builds the custom gembox, links `host.c`, copies the upstream MIT license, and writes the committed artifacts. `MRUBY_SOURCE_CACHE` can override the source cache location.
 
-Current output size is approximately 966 KiB wasm plus 91 KiB JavaScript glue. mruby objects are compiled with a final `-Oz` flag so the new regexp/process runtime stays within the artifact budget. Rebuilding with the same toolchain produced identical SHA-256 bytes during implementation.
+Current output size is approximately 1004 KiB wasm plus 91 KiB JavaScript glue. mruby objects are compiled with a final `-Oz` flag so the new regexp/process runtime stays within the artifact budget. Rebuilding with the same toolchain produced identical SHA-256 bytes during implementation.
 
 ## Intentional limitations
 

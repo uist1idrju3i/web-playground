@@ -158,7 +158,13 @@ test('feature matrix rows report support and documented limits', async ({ page }
   const threadRow = rows.filter({ hasText: 'Thread.new' });
   await threadRow.locator('.feature-run').click();
   await expect(threadRow.locator('.status-chip')).toContainText('limited', { timeout: 5_000 });
-  for (const name of ['Regexp named captures', 'String patterns', 'Process.clock_gettime']) {
+  for (const name of [
+    'Regexp named captures',
+    'String patterns',
+    'Process.clock_gettime',
+    'UTF-8 string length',
+    'String#scrub',
+  ]) {
     const row = rows.filter({ hasText: name });
     await row.locator('.feature-run').click();
     await expect(row.locator('.status-chip')).toContainText('pass', { timeout: 5_000 });
