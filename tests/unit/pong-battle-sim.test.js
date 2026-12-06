@@ -301,17 +301,23 @@ end
       brains[name] = readFileSync(join(APP, path), 'utf8');
 
     // Every serious brain should beat the rookie decisively.
-    const [r1, r2, r3, r4, r5] = await Promise.all([
-      playMatch(brains.chaser, brains.rookie, { points: 2, seed: 701 }),
-      playMatch(brains.club, brains.rookie, { points: 2, seed: 702 }),
-      playMatch(brains.ace, brains.rookie, { points: 2, seed: 703 }),
+    // Boot the Ruby VMs serially. Concurrent initialization depends on host
+    // scheduling, while this test is meant to measure deterministic brain
+    // behavior rather than ruby.wasm startup concurrency.
+    const results = [];
+    for (const [left, right, seed] of [
+      [brains.chaser, brains.rookie, 701],
+      [brains.club, brains.rookie, 702],
+      [brains.ace, brains.rookie, 703],
       // The boss must out-plan Ace from BOTH sides on measured seeds —
       // near the perfect-prediction ceiling, serve draws and escalation
       // luck decide individual matches, so these assert nova wins on each
       // side rather than sweeping every seed.
-      playMatch(brains.nova, brains.ace, { points: 2, seed: 704 }),
-      playMatch(brains.ace, brains.nova, { points: 2, seed: 705 }),
-    ]);
+      [brains.nova, brains.ace, 704],
+      [brains.ace, brains.nova, 705],
+    ])
+      results.push(await playMatch(left, right, { points: 2, seed }));
+    const [r1, r2, r3, r4, r5] = results;
     assert.equal(r1.winner, 'left');
     assert.equal(r2.winner, 'left');
     assert.equal(r3.winner, 'left');
