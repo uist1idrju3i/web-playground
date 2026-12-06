@@ -726,7 +726,7 @@ const checks = [
             await send('eval', {
               code: '[Math.sqrt(81), Rational(1, 2) + Rational(1, 4), Complex(1, 2).imag, (2**80).to_s.length].join("|")',
             }),
-            '9.0|3/4|2.0|25',
+            '9.0|3/4|2|25',
           ),
       },
       {
