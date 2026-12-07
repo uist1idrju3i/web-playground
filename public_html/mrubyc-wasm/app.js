@@ -244,6 +244,13 @@ function handleStageOp(data) {
     case 'out':
       els.stageOut.textContent = data.text ?? '';
       break;
+    case 'output-truncated':
+      appendNote(
+        'Stage output truncated after 2,048 operations.',
+        'error',
+        currentEntry ?? els.irbLog,
+      );
+      break;
     case 'clear':
       stageContext.clearRect(
         0,
@@ -656,7 +663,7 @@ async function boot() {
     els.irbLog.replaceChildren();
     const shared = loadSharedCode();
     if (!shared) loadSnippet('rainbow', { autorun: true });
-    else runCurrent();
+    else els.snippetNote.textContent = 'shared source loaded; press Compile & Run to execute it';
     if (els.bootPanel?.tagName === 'DETAILS') els.bootPanel.open = false;
     document.body.dataset.appReady = 'true';
   } catch (error) {

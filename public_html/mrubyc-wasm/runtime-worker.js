@@ -4,6 +4,28 @@
 // mruby/c runtime worker. One worker executes one bytecode image; terminating
 // this worker is the hard stop boundary for runaway programs.
 
+const postToMain = self.postMessage.bind(self);
+const STAGE_OP_LIMIT = 2048;
+let stageOpCount = 0;
+let stageTruncationPosted = false;
+
+// EM_ASM in the native host posts stage operations directly through the worker
+// global. Cap that channel here so an accidental tight drawing loop cannot
+// flood the page thread faster than Kill can be pressed.
+self.postMessage = function guardedPostMessage(message, ...rest) {
+  if (message?.type === 'stage-op') {
+    if (stageOpCount >= STAGE_OP_LIMIT) {
+      if (!stageTruncationPosted) {
+        stageTruncationPosted = true;
+        postToMain({ type: 'stage-op', op: 'output-truncated' });
+      }
+      return;
+    }
+    stageOpCount += 1;
+  }
+  return postToMain(message, ...rest);
+};
+
 importScripts('/mrubyc-wasm/mrubyc-playground.js');
 
 const textEncoder = new TextEncoder();
@@ -11,13 +33,59 @@ let moduleInstance = null;
 let scheduler = null;
 let finished = false;
 
+const OUTPUT_LIMIT = 16_384;
+const OUTPUT_FLUSH_MS = 25;
+const outputStreams = {
+  stdout: { buffer: '', accepted: 0, dropped: 0, overflowNoted: false, timer: null },
+  stderr: { buffer: '', accepted: 0, dropped: 0, overflowNoted: false, timer: null },
+};
+
+function queueOutput(type, text) {
+  const stream = outputStreams[type];
+  if (!stream) return;
+  const value = String(text ?? '');
+  const room = Math.max(0, OUTPUT_LIMIT - stream.accepted);
+  if (room > 0) {
+    const kept = value.slice(0, room);
+    stream.buffer += kept;
+    stream.accepted += kept.length;
+  }
+  if (value.length > room) {
+    stream.dropped += value.length - room;
+    if (stream.overflowNoted) return;
+  }
+  if (!stream.timer) {
+    stream.timer = setTimeout(() => flushOutput(type), OUTPUT_FLUSH_MS);
+  }
+}
+
+function flushOutput(type) {
+  const stream = outputStreams[type];
+  if (!stream) return;
+  if (stream.timer) clearTimeout(stream.timer);
+  stream.timer = null;
+  let text = stream.buffer;
+  stream.buffer = '';
+  if (stream.dropped > 0 && !stream.overflowNoted) {
+    text += `${text.endsWith('\n') || text.length === 0 ? '' : '\n'}[output truncated: ${stream.dropped} bytes dropped]\n`;
+    stream.dropped = 0;
+    stream.overflowNoted = true;
+  }
+  if (text) postToMain({ type, text });
+}
+
+function flushOutputs() {
+  flushOutput('stdout');
+  flushOutput('stderr');
+}
+
 function truncate(text, limit = 8192) {
   const value = String(text);
   return value.length > limit ? `${value.slice(0, limit)}…` : value;
 }
 
 function postError(error) {
-  self.postMessage({
+  postToMain({
     type: 'runtime-error',
     message: truncate(error?.message ?? String(error), 2048),
   });
@@ -45,8 +113,9 @@ function finish(status) {
   if (finished) return;
   finished = true;
   stopTimer();
-  const finalStatus = moduleInstance._mrubyc_pg_finish();
-  self.postMessage({ type: 'done', status: finalStatus || status });
+  const finalStatus = moduleInstance?._mrubyc_pg_finish() || status;
+  flushOutputs();
+  postToMain({ type: 'done', status: finalStatus });
 }
 
 function pump() {
@@ -63,8 +132,8 @@ function pump() {
 
 async function run(bytecode) {
   moduleInstance = await MrubycFactory({
-    mrubycOutput: (text) => self.postMessage({ type: 'stdout', text }),
-    mrubycError: (text) => self.postMessage({ type: 'stderr', text }),
+    mrubycOutput: (text) => queueOutput('stdout', text),
+    mrubycError: (text) => queueOutput('stderr', text),
     onAbort: (reason) => postError(new Error(String(reason ?? 'wasm aborted'))),
   });
 
@@ -77,7 +146,7 @@ async function run(bytecode) {
     throw new Error('mruby/c rejected the RITE bytecode');
   }
 
-  self.postMessage({ type: 'started', byteLength: bytes.byteLength });
+  postToMain({ type: 'started', byteLength: bytes.byteLength });
   scheduler = setInterval(pump, 10);
   pump();
 }
