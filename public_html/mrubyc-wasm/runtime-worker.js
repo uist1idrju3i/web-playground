@@ -36,8 +36,22 @@ let finished = false;
 const OUTPUT_LIMIT = 16_384;
 const OUTPUT_FLUSH_MS = 25;
 const outputStreams = {
-  stdout: { buffer: '', accepted: 0, dropped: 0, overflowNoted: false, timer: null },
-  stderr: { buffer: '', accepted: 0, dropped: 0, overflowNoted: false, timer: null },
+  stdout: {
+    buffer: '',
+    accepted: 0,
+    dropped: 0,
+    droppedTail: '',
+    overflowNoted: false,
+    timer: null,
+  },
+  stderr: {
+    buffer: '',
+    accepted: 0,
+    dropped: 0,
+    droppedTail: '',
+    overflowNoted: false,
+    timer: null,
+  },
 };
 
 function queueOutput(type, text) {
@@ -51,7 +65,9 @@ function queueOutput(type, text) {
     stream.accepted += kept.length;
   }
   if (value.length > room) {
-    stream.dropped += value.length - room;
+    const excess = value.slice(room);
+    stream.dropped += excess.length;
+    stream.droppedTail = `${stream.droppedTail}${excess}`.slice(-2048);
     if (stream.overflowNoted) return;
   }
   if (!stream.timer) {
@@ -59,7 +75,7 @@ function queueOutput(type, text) {
   }
 }
 
-function flushOutput(type) {
+function flushOutput(type, { includeDroppedTail = false } = {}) {
   const stream = outputStreams[type];
   if (!stream) return;
   if (stream.timer) clearTimeout(stream.timer);
@@ -71,12 +87,15 @@ function flushOutput(type) {
     stream.dropped = 0;
     stream.overflowNoted = true;
   }
+  if (includeDroppedTail && stream.droppedTail) {
+    text += `${text.endsWith('\n') || text.length === 0 ? '' : '\n'}[final dropped output tail]\n${stream.droppedTail}\n`;
+  }
   if (text) postToMain({ type, text });
 }
 
-function flushOutputs() {
-  flushOutput('stdout');
-  flushOutput('stderr');
+function flushOutputs(options = {}) {
+  flushOutput('stdout', options);
+  flushOutput('stderr', options);
 }
 
 function truncate(text, limit = 8192) {
@@ -117,7 +136,7 @@ function finish(status) {
   // The upstream HAL flushes unterminated print output in a microtask. Defer
   // completion by one macrotask so those bytes are posted before 'done'.
   setTimeout(() => {
-    flushOutputs();
+    flushOutputs({ includeDroppedTail: finalStatus !== 1 });
     postToMain({ type: 'done', status: finalStatus });
   }, 0);
 }

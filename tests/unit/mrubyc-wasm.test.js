@@ -80,7 +80,9 @@ test('runtime worker bounds hostile output and preserves final unterminated prin
   assert.match(worker, /OUTPUT_LIMIT = 16_384/);
   assert.match(worker, /STAGE_OP_LIMIT = 2048/);
   assert.match(worker, /output truncated/);
-  assert.match(worker, /setTimeout\(\(\) => \{\s*flushOutputs\(\);\s*postToMain\(\{ type: 'done'/);
+  assert.match(worker, /droppedTail/);
+  assert.match(worker, /final dropped output tail/);
+  assert.match(worker, /includeDroppedTail: finalStatus !== 1/);
 });
 
 test('killing during compilation invalidates the pending run before launch', () => {

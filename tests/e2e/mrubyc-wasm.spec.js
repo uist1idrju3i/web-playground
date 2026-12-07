@@ -196,6 +196,19 @@ test('shared links load source without auto-executing it', async ({ page }) => {
   await assertClean(page, diagnostics);
 });
 
+test('exceptions remain visible when verbose output exceeds the safety cap', async ({ page }) => {
+  const diagnostics = await collectDiagnostics(page);
+  await page.goto('/mrubyc-wasm/');
+  await waitForBoot(page);
+  await typeAndRun(page, '2000.times { print "abcdefghij" }\nraise "boom after verbose"');
+  await expect(page.locator('.irb-entry').last()).toContainText('output truncated', {
+    timeout: 10_000,
+  });
+  await expect(page.locator('.irb-entry').last()).toContainText('boom after verbose');
+  await expect(page.locator('.irb-entry').last()).toContainText('finished with an exception');
+  await assertClean(page, diagnostics);
+});
+
 test('clear is disabled while a run is active and re-enabled after kill', async ({ page }) => {
   const diagnostics = await collectDiagnostics(page);
   await page.goto('/mrubyc-wasm/');
