@@ -291,6 +291,7 @@ puts q.pop`,
     name: 'Math module',
     description: 'MRBC_USE_MATH is enabled for browser use at a small size cost',
     expect: 'pass',
-    code: `raise "bad sqrt" unless Math.sqrt(4) == 2`,
+    code: `raise "bad sqrt" unless Math.sqrt(4) == 2
+raise "bad log base" unless Math.log(16, 2) > 3.999999 && Math.log(16, 2) < 4.000001`,
   },
 ];

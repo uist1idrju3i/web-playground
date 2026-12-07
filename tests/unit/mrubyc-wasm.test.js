@@ -72,8 +72,14 @@ test('mruby/c and compiler licenses and pinned rebuild inputs are present', () =
   const build = readFileSync('scripts/build-mrubyc-wasm.sh', 'utf8');
   assert.match(build, /0e9c894c91c5c8543e05ea8e872c5bddb04b4ebd/);
   assert.match(build, /ee059445af5fde67054fb5207482b72cc1d2e1aa/);
-  assert.match(build, /sINITIAL_MEMORY=2097152/);
+  assert.equal((build.match(/sINITIAL_MEMORY=2097152/g) ?? []).length, 2);
+  assert.equal((build.match(/sMAXIMUM_MEMORY=67108864/g) ?? []).length, 2);
   assert.match(build, /MRBC_USE_MATH=1/);
+  assert.match(build, /git -C "\$MRUBYC_CACHE" apply "\$APP_DIR\/mrubyc-math-log\.patch"/);
+  assert.match(
+    readFileSync('wasm/apps/mrubyc-playground/mrubyc-math-log.patch', 'utf8'),
+    /argc == 2/,
+  );
   const host = readFileSync('wasm/apps/mrubyc-playground/host.c', 'utf8');
   assert.match(host, /mrubyc_pg_boot/);
   assert.match(host, /c_browser_sleep/);
