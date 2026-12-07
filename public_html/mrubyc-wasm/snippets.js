@@ -249,6 +249,16 @@ export const featureChecks = [
     code: `sleep 0.01\nputs "awake"`,
   },
   {
+    id: 'tasks',
+    name: 'Task::Queue',
+    description: 'cooperative Task objects and the blocking queue primitive',
+    expect: 'pass',
+    code: `puts Task.current.class
+q = Task::Queue.new
+q << 1
+puts q.pop`,
+  },
+  {
     id: 'pattern',
     name: 'Simple pattern matching',
     description: 'case/in works for simple array shapes, with documented edge differences',
