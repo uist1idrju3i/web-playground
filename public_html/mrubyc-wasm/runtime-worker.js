@@ -43,6 +43,7 @@ const outputStreams = {
     droppedTail: '',
     overflowNoted: false,
     timer: null,
+    lastFlushAt: -Infinity,
   },
   stderr: {
     buffer: '',
@@ -51,6 +52,7 @@ const outputStreams = {
     droppedTail: '',
     overflowNoted: false,
     timer: null,
+    lastFlushAt: -Infinity,
   },
 };
 
@@ -70,7 +72,12 @@ function queueOutput(type, text) {
     stream.droppedTail = `${stream.droppedTail}${excess}`.slice(-2048);
     if (stream.overflowNoted) return;
   }
-  if (!stream.timer) {
+  // postMessage itself does not need the worker to yield. Flush complete batches
+  // synchronously at a bounded rate so output printed before a tight loop still
+  // reaches the page; the timer remains the trailing-edge flush for normal code.
+  if (stream.buffer && performance.now() - stream.lastFlushAt >= OUTPUT_FLUSH_MS) {
+    flushOutput(type);
+  } else if (!stream.timer) {
     stream.timer = setTimeout(() => flushOutput(type), OUTPUT_FLUSH_MS);
   }
 }
@@ -78,6 +85,7 @@ function queueOutput(type, text) {
 function flushOutput(type, { includeDroppedTail = false } = {}) {
   const stream = outputStreams[type];
   if (!stream) return;
+  stream.lastFlushAt = performance.now();
   if (stream.timer) clearTimeout(stream.timer);
   stream.timer = null;
   let text = stream.buffer;
