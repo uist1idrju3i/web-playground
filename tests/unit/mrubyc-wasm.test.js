@@ -76,6 +76,8 @@ test('mruby/c and compiler licenses and pinned rebuild inputs are present', () =
   assert.equal((build.match(/sMAXIMUM_MEMORY=67108864/g) ?? []).length, 2);
   assert.match(build, /MRBC_USE_MATH=1/);
   assert.match(build, /git -C "\$MRUBYC_CACHE" apply "\$APP_DIR\/mrubyc-math-log\.patch"/);
+  assert.match(build, /apply --reverse --check/);
+  assert.ok(!build.includes('checkout -- src/c_math.c'));
   assert.match(
     readFileSync('wasm/apps/mrubyc-playground/mrubyc-math-log.patch', 'utf8'),
     /argc == 2/,

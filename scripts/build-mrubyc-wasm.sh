@@ -42,10 +42,14 @@ if [[ "$actual_mrubyc" != "$MRUBYC_COMMIT" ]]; then
   git -C "$MRUBYC_CACHE" checkout --detach "$MRUBYC_COMMIT"
 fi
 
-# Keep the pinned upstream checkout reproducible, then apply the small local
-# correction for Ruby's optional Math.log(x, base) argument.
-git -C "$MRUBYC_CACHE" checkout -- src/c_math.c
-git -C "$MRUBYC_CACHE" apply "$APP_DIR/mrubyc-math-log.patch"
+# Apply the small local correction for Ruby's optional Math.log(x, base)
+# argument without resetting the caller-supplied source checkout.
+if git -C "$MRUBYC_CACHE" apply --check "$APP_DIR/mrubyc-math-log.patch" 2>/dev/null; then
+  git -C "$MRUBYC_CACHE" apply "$APP_DIR/mrubyc-math-log.patch"
+elif ! git -C "$MRUBYC_CACHE" apply --reverse --check "$APP_DIR/mrubyc-math-log.patch" 2>/dev/null; then
+  echo "$MRUBYC_CACHE/src/c_math.c has local changes; keeping them instead of overwriting" >&2
+  exit 1
+fi
 
 (
   cd "$MRUBY_CACHE"
