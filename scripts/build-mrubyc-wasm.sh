@@ -100,6 +100,7 @@ emcc "$APP_DIR/host.c" \
   -sINVOKE_RUN=0 \
   -sEXIT_RUNTIME=0 \
   -sALLOW_MEMORY_GROWTH=1 \
+  -sINITIAL_MEMORY=2097152 \
   -sEXPORTED_FUNCTIONS=_mrubyc_pg_boot,_mrubyc_pg_load,_mrubyc_pg_tick,_mrubyc_pg_step,_mrubyc_pg_finish,_mrubyc_pg_button_down,_mrubyc_pg_set_key,_mrubyc_pg_reset_input,_malloc,_free \
   -sEXPORTED_RUNTIME_METHODS=writeArrayToMemory,UTF8ToString,HEAPU8 \
   --no-entry \

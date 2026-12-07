@@ -63,7 +63,14 @@ test('mruby/c and compiler licenses and pinned rebuild inputs are present', () =
   const build = readFileSync('scripts/build-mrubyc-wasm.sh', 'utf8');
   assert.match(build, /0e9c894c91c5c8543e05ea8e872c5bddb04b4ebd/);
   assert.match(build, /831da26b9021de0369d17b71b5667e2941a1a32d/);
-  assert.match(readFileSync('wasm/apps/mrubyc-playground/host.c', 'utf8'), /mrubyc_pg_boot/);
+  assert.match(build, /sINITIAL_MEMORY=2097152/);
+  const host = readFileSync('wasm/apps/mrubyc-playground/host.c', 'utf8');
+  assert.match(host, /mrubyc_pg_boot/);
+  assert.match(host, /c_browser_sleep/);
+  assert.match(host, /mrbc_define_method\(0, 0, "sleep", c_browser_sleep\)/);
+  assert.match(host, /mrbc_define_method\(0, 0, "sleep_ms", c_browser_sleep_ms\)/);
+  const step = host.slice(host.indexOf('int mrubyc_pg_step'));
+  assert.ok(!step.includes('root_tcb->vm.flag_preemption = 1'));
 });
 
 test('feature matrix declares both supported and documented missing features', () => {

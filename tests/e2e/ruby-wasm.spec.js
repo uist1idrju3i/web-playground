@@ -132,11 +132,20 @@ test('feature matrix rows report support status', async ({ page }) => {
   const threadRow = rows.filter({ hasText: 'Thread.new' });
   await threadRow.locator('.feature-run').click();
   await expect(threadRow.locator('.status-chip')).toContainText('limited', { timeout: 15_000 });
-  for (const name of ['Array#rfind', 'Logical line continuation', 'core Pathname']) {
+  for (const name of [
+    'Array#rfind',
+    'Logical line continuation',
+    'core Pathname',
+    'vm.wrap',
+    'callAsync + .await',
+  ]) {
     const row = rows.filter({ hasText: name });
     await row.locator('.feature-run').click();
     await expect(row.locator('.status-chip')).toContainText('pass', { timeout: 15_000 });
   }
+  const jsEvalRow = rows.filter({ hasText: 'JS.eval' });
+  await jsEvalRow.locator('.feature-run').click();
+  await expect(jsEvalRow.locator('.status-chip')).toContainText('limited', { timeout: 15_000 });
   const removedGemsRow = rows.filter({ hasText: 'benchmark / csv / base64' });
   await removedGemsRow.locator('.feature-run').click();
   await expect(removedGemsRow.locator('.status-chip')).toContainText('limited', {

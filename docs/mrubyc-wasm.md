@@ -4,21 +4,21 @@
 
 ## Architecture
 
-| Layer              | Files                                                   | Role                                                                 |
-| ------------------ | ------------------------------------------------------- | -------------------------------------------------------------------- |
-| UI                 | `public_html/mrubyc-wasm/index.html`, `app.css`         | Workbench, pipeline display, bytecode/memory metrics, feature matrix |
-| Orchestration      | `public_html/mrubyc-wasm/app.js`                        | Editor/share state, compiler/runtime workers, stage bridge, kill     |
-| Compiler worker    | `public_html/mrubyc-wasm/compiler-worker.js`            | Creates a fresh mrbc wasm instance for every compilation             |
-| Runtime worker     | `public_html/mrubyc-wasm/runtime-worker.js`             | One worker per run; bounded scheduler slices and input forwarding    |
-| Native host        | `wasm/apps/mrubyc-playground/host.c`                    | mruby/c bootstrap, task lifecycle, Stage/Input/Host C methods        |
-| Generated runtime  | `public_html/mrubyc-wasm/mrubyc-playground.js`, `.wasm` | Committed mruby/c Emscripten output                                  |
-| Generated compiler | `public_html/mrubyc-wasm/mrbc-runner.js`, `.wasm`       | Committed mruby `mrbc` Emscripten output                             |
+| Layer              | Files                                                   | Role                                                                  |
+| ------------------ | ------------------------------------------------------- | --------------------------------------------------------------------- |
+| UI                 | `public_html/mrubyc-wasm/index.html`, `app.css`         | Workbench, pipeline display, bytecode/memory metrics, feature matrix  |
+| Orchestration      | `public_html/mrubyc-wasm/app.js`                        | Editor/share state, compiler/runtime workers, stage bridge, kill      |
+| Compiler worker    | `public_html/mrubyc-wasm/compiler-worker.js`            | Creates a fresh mrbc wasm instance for every compilation              |
+| Runtime worker     | `public_html/mrubyc-wasm/runtime-worker.js`             | One worker per run; cooperative sleep scheduling and input forwarding |
+| Native host        | `wasm/apps/mrubyc-playground/host.c`                    | mruby/c bootstrap, task lifecycle, Stage/Input/Host C methods         |
+| Generated runtime  | `public_html/mrubyc-wasm/mrubyc-playground.js`, `.wasm` | Committed mruby/c Emscripten output                                   |
+| Generated compiler | `public_html/mrubyc-wasm/mrbc-runner.js`, `.wasm`       | Committed mruby `mrbc` Emscripten output                              |
 
 The compiler worker is a worker-only Emscripten module. It writes `/input.rb` into its private MEMFS, runs `mrbc -o /out.mrb /input.rb`, and transfers the bytes back. The runtime worker allocates those bytes in wasm memory and calls `mrbc_create_task`. mruby/c keeps instruction pointers inside that original bytecode buffer, so the buffer remains owned by the VM until `mrubyc_pg_finish`.
 
-Every page Run creates a fresh runtime worker and therefore a fresh 64 KiB allocator pool. This matches mruby/c as an embedded program runner; it is not a persistent REPL. Kill terminates the worker as a hard boundary for runaway programs.
+Every page Run creates a fresh runtime worker and therefore a fresh 64 KiB mruby/c allocator pool. The containing WebAssembly linear memory starts at 2 MiB instead of Emscripten's 16 MiB default and may grow only when the host needs memory for bytecode or runtime glue. This matches mruby/c as an embedded program runner; it is not a persistent REPL. Kill terminates the worker as a hard boundary for runaway programs.
 
-The scheduler uses `mrbc_run_step()` in bounded slices and sets the VM preemption flag before each slice. This keeps sleeping and tight-loop programs from blocking the browser thread. Browser input is polling based (`Input.button_pressed?` and `Input.key`) because C cannot safely synchronously call Ruby blocks in mruby/c.
+The scheduler starts each run with `mrbc_run_step()`. Compute-bound Ruby code executes inside its disposable worker at full wasm speed; it does not block the browser's main thread. The app overrides `Kernel#sleep` so sleeping tasks explicitly hand control back to the outer scheduler. Interactive input loops therefore use short sleeps: because a worker cannot process forwarded input while one uninterrupted wasm call is still running, input polling is cooperative rather than preemptive. Browser input is polling based (`Input.button_pressed?` and `Input.key`) because C cannot safely synchronously call Ruby blocks in mruby/c.
 
 ## Versions and security notes
 

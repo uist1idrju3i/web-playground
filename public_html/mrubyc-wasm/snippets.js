@@ -208,7 +208,7 @@ raise "boom from mruby/c"
       {
         id: 'infinite-loop',
         title: 'Infinite loop (use Kill VM)',
-        note: 'the bounded scheduler keeps the tab responsive; kill terminates the worker',
+        note: 'the isolated worker keeps the tab responsive; kill terminates it',
         code: `n = 0
 loop do
   n += 1

@@ -128,6 +128,36 @@ static void c_input_now_ms(mrbc_vm *vm, mrbc_value v[], int argc) {
   SET_FLOAT_RETURN(emscripten_get_now());
 }
 
+// The single-threaded Emscripten HAL cannot tick while mrbc_vm_run is executing.
+// Override the Kernel sleep methods so sleeping programs explicitly hand
+// control back to the outer scheduler; compute-bound programs otherwise run
+// at full wasm speed in their disposable worker and can still be terminated
+// hard from the page.
+static void c_browser_sleep(mrbc_vm *vm, mrbc_value v[], int argc) {
+  mrbc_tcb *tcb = mrbc_get_tcb(vm);
+  if (argc == 0) {
+    mrbc_suspend_task(tcb);
+  } else if (mrbc_type(v[1]) == MRBC_TT_INTEGER) {
+    mrbc_int_t sec = mrbc_integer(v[1]);
+    SET_INT_RETURN(sec);
+    mrbc_sleep_ms(tcb, sec * 1000);
+  } else if (mrbc_type(v[1]) == MRBC_TT_FLOAT) {
+    mrbc_float_t sec = mrbc_float(v[1]);
+    SET_INT_RETURN(sec);
+    mrbc_sleep_ms(tcb, (mrbc_int_t)(sec * 1000));
+  }
+  tcb->vm.flag_preemption = 1;
+}
+
+static void c_browser_sleep_ms(mrbc_vm *vm, mrbc_value v[], int argc) {
+  (void)argc;
+  mrbc_tcb *tcb = mrbc_get_tcb(vm);
+  mrbc_int_t msec = mrbc_integer(v[1]);
+  SET_INT_RETURN(msec);
+  mrbc_sleep_ms(tcb, msec);
+  tcb->vm.flag_preemption = 1;
+}
+
 static unsigned int memory_stat(int kind) {
   struct MRBC_ALLOC_STATISTICS stats;
   mrbc_alloc_statistics(&stats);
@@ -179,6 +209,8 @@ int mrubyc_pg_boot(void) {
   mrbc_define_method(0, host, "memory_fragmentation", c_host_memory_fragmentation);
   mrbc_define_method(0, host, "memory_max_free", c_host_memory_max_free);
   mrbc_define_method(0, host, "heap_bytes", c_host_heap_bytes);
+  mrbc_define_method(0, 0, "sleep", c_browser_sleep);
+  mrbc_define_method(0, 0, "sleep_ms", c_browser_sleep_ms);
 
   booted = 1;
   finish_status = 0;
@@ -215,7 +247,6 @@ int mrubyc_pg_step(int max_ops) {
     if (root_tcb->state == TASKSTATE_DORMANT) break;
     if (root_tcb->state != TASKSTATE_READY && root_tcb->state != TASKSTATE_RUNNING) break;
 
-    root_tcb->vm.flag_preemption = 1;
     int ret = mrbc_run_step();
     if (ret != 0) {
       finish_status = ret == 1 ? 1 : 2;
