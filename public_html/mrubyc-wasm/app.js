@@ -95,6 +95,7 @@ function setVmState(next, label) {
   els.killButton.hidden = next !== 'running' && next !== 'compiling';
   els.killButton.disabled = next !== 'running' && next !== 'compiling';
   els.runAll.disabled = next === 'booting' || next === 'dead';
+  els.clearLog.disabled = next === 'compiling' || next === 'running';
 }
 
 function bootStage(stage) {
