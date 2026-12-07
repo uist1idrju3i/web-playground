@@ -169,6 +169,57 @@ test('kill terminates a runaway worker and the next run starts cleanly', async (
   await assertClean(page, diagnostics);
 });
 
+test('final print without newline is captured before completion', async ({ page }) => {
+  const diagnostics = await collectDiagnostics(page);
+  await page.goto('/mrubyc-wasm/');
+  await waitForBoot(page);
+  await typeAndRun(page, 'print "final without newline"');
+  await expect(page.locator('.irb-entry').last()).toContainText('final without newline', {
+    timeout: 8_000,
+  });
+  await expect(page.locator('.irb-entry').last()).toContainText('finished normally');
+  await assertClean(page, diagnostics);
+});
+
+test('shared links load source without auto-executing it', async ({ page }) => {
+  const diagnostics = await collectDiagnostics(page);
+  const source = 'puts "shared execution requires a click"';
+  const encoded = Buffer.from(source, 'utf8').toString('base64url');
+  await page.goto(`/mrubyc-wasm/#c=${encoded}`);
+  await waitForBoot(page);
+  await expect(page.locator('#snippet-note')).toContainText('press Compile & Run');
+  await expect(page.locator('.irb-entry')).toHaveCount(0);
+  await page.locator('#run-button').click();
+  await expect(page.locator('.irb-entry').last()).toContainText(
+    'shared execution requires a click',
+  );
+  await assertClean(page, diagnostics);
+});
+
+test('clear is disabled while a run is active and re-enabled after kill', async ({ page }) => {
+  const diagnostics = await collectDiagnostics(page);
+  await page.goto('/mrubyc-wasm/');
+  await waitForBoot(page);
+  await typeAndRun(page, 'loop do\nend');
+  await expect(page.locator('#clear-log')).toBeDisabled();
+  await page.locator('#kill-button').click();
+  await expect(page.locator('#clear-log')).toBeEnabled();
+  await assertClean(page, diagnostics);
+});
+
+test('tight stage output loops are capped so Kill stays responsive', async ({ page }) => {
+  const diagnostics = await collectDiagnostics(page);
+  await page.goto('/mrubyc-wasm/');
+  await waitForBoot(page);
+  await typeAndRun(page, 'loop do\n Stage.out("flood")\nend');
+  await expect(page.locator('.irb-entry').last()).toContainText('Stage output truncated', {
+    timeout: 8_000,
+  });
+  await page.locator('#kill-button').click();
+  await expect(page.locator('#vm-state')).toContainText('ready');
+  await assertClean(page, diagnostics);
+});
+
 for (const viewport of [
   { width: 375, height: 667 },
   { width: 667, height: 375 },

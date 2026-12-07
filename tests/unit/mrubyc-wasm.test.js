@@ -75,6 +75,29 @@ test('feature matrix declares both supported and documented missing features', (
   assert.ok(featureChecks.some((check) => check.id === 'regexp' && check.expect === 'limited'));
 });
 
+test('runtime worker bounds hostile output and preserves final unterminated print', () => {
+  const worker = readFileSync('public_html/mrubyc-wasm/runtime-worker.js', 'utf8');
+  assert.match(worker, /OUTPUT_LIMIT = 16_384/);
+  assert.match(worker, /STAGE_OP_LIMIT = 2048/);
+  assert.match(worker, /output truncated/);
+  assert.match(worker, /setTimeout\(\(\) => \{\s*flushOutputs\(\);\s*postToMain\(\{ type: 'done'/);
+});
+
+test('killing during compilation invalidates the pending run before launch', () => {
+  const app = readFileSync('public_html/mrubyc-wasm/app.js', 'utf8');
+  assert.match(app, /const token = \+\+runToken/);
+  assert.match(app, /runToken \+= 1;\s*terminateRuntime\(\)/);
+  assert.equal((app.match(/token !== runToken/g) ?? []).length, 3);
+});
+
+test('shared source requires an explicit run gesture and audio unlock is gesture-bound', () => {
+  const app = readFileSync('public_html/mrubyc-wasm/app.js', 'utf8');
+  assert.match(app, /shared source loaded; press Compile & Run to execute it/);
+  assert.doesNotMatch(app, /else runCurrent\(/);
+  assert.match(app, /runCurrent\(\{ userGesture: true \}\)/);
+  assert.match(app, /source\.includes\('Stage\.beep'\) && userGesture/);
+});
+
 test('share codec round-trips Unicode mruby/c source as URL-safe base64', () => {
   const source = 'puts "こんにちは 🎆"\nStage.text(10, 20, "#colors+slashes/")';
   const encoded = base64UrlEncode(source);
