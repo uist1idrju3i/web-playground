@@ -405,10 +405,11 @@ function renderRunMetrics(rows) {
 
 /* ---------- run orchestration ---------- */
 
-async function runCurrent() {
+async function runCurrent({ userGesture = false } = {}) {
   if (state === 'booting' || state === 'compiling' || state === 'running' || state === 'dead')
     return;
   const source = code();
+  if (source.includes('Stage.beep') && userGesture) ensureAudio();
   if (!source.trim()) return;
   if (new TextEncoder().encode(source).byteLength > SOURCE_LIMIT) {
     appendNote(`Source is over the ${SOURCE_LIMIT}-byte demo limit.`, 'error');
@@ -513,8 +514,8 @@ const editor =
         indentUnit: 2,
         tabSize: 2,
         extraKeys: {
-          'Ctrl-Enter': runCurrent,
-          'Cmd-Enter': runCurrent,
+          'Ctrl-Enter': () => runCurrent({ userGesture: true }),
+          'Cmd-Enter': () => runCurrent({ userGesture: true }),
         },
       })
     : null;
@@ -542,19 +543,20 @@ for (const group of snippetGroups) {
   els.snippetSelect.append(optgroup);
 }
 
-function loadSnippet(id, { autorun = false } = {}) {
+function loadSnippet(id, { autorun = false, userGesture = false } = {}) {
   const item = snippets.get(id);
   if (!item) return;
   setCode(item.code);
   els.snippetNote.textContent = item.note ?? '';
-  if (autorun) runCurrent();
+  if (autorun) runCurrent({ userGesture });
 }
 
 els.snippetSelect.addEventListener('change', () => {
-  if (els.snippetSelect.value) loadSnippet(els.snippetSelect.value, { autorun: true });
+  if (els.snippetSelect.value)
+    loadSnippet(els.snippetSelect.value, { autorun: true, userGesture: true });
 });
 
-els.runButton.addEventListener('click', runCurrent);
+els.runButton.addEventListener('click', () => runCurrent({ userGesture: true }));
 els.killButton.addEventListener('click', killCurrent);
 els.clearLog.addEventListener('click', () => els.irbLog.replaceChildren());
 els.shareButton.addEventListener('click', async () => {
