@@ -67,6 +67,7 @@ let runtime = null;
 let currentEntry = null;
 let currentRunStarted = 0;
 let audioContext = null;
+let runToken = 0;
 
 function setVmState(next, label) {
   state = next;
@@ -420,11 +421,13 @@ async function runCurrent() {
   setVmState('compiling');
   currentEntry = newRunEntry(source);
   currentRunStarted = performance.now();
+  const token = ++runToken;
 
   let compiled;
   try {
     compiled = await compileSource(source);
   } catch (failure) {
+    if (token !== runToken) return;
     const message = failure?.error?.message ?? failure?.stderr ?? 'mrbc failed';
     appendNote(`CompileError: ${message}`, 'error', currentEntry);
     renderRunMetrics([
@@ -438,6 +441,7 @@ async function runCurrent() {
     return;
   }
 
+  if (token !== runToken) return;
   appendResult(
     currentEntry,
     `compiled to ${compiled.byteLength} bytes of RITE0400 in ${compiled.compileMs} ms`,
@@ -464,6 +468,7 @@ async function runCurrent() {
   });
 
   const outcome = await runtime.done;
+  if (token !== runToken) return;
   const elapsed = Math.max(1, Math.round(performance.now() - currentRunStarted));
   const normal = outcome.status === 1;
   appendResult(
@@ -485,6 +490,7 @@ async function runCurrent() {
 
 function killCurrent() {
   if (state !== 'running' && state !== 'compiling') return;
+  runToken += 1;
   terminateRuntime();
   appendNote(
     'VM worker killed. The next run starts from a clean memory pool.',
