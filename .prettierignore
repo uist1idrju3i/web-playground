@@ -16,3 +16,6 @@ native/tauri/src-tauri/Cargo.lock
 native/wails/go.sum
 
 public_html/mruby-wasm/mruby-playground.js
+
+public_html/mrubyc-wasm/mrbc-runner.js
+public_html/mrubyc-wasm/mrubyc-playground.js
