@@ -142,6 +142,19 @@ function appendNote(text, kind = 'note', parent = els.irbLog) {
   return line;
 }
 
+function appendStreamNote(text, kind, parent) {
+  const lineClass = kind === 'stderr' ? 'irb-stderr' : 'irb-stdout';
+  const last = parent.lastElementChild;
+  if (last?.dataset.stream === kind && last.classList.contains(lineClass)) {
+    last.textContent += text;
+    last.scrollIntoView({ block: 'nearest' });
+    return last;
+  }
+  const line = appendNote(text, kind, parent);
+  line.dataset.stream = kind;
+  return line;
+}
+
 function newRunEntry(source) {
   const entry = document.createElement('div');
   entry.className = 'irb-entry';
@@ -461,8 +474,8 @@ async function runCurrent({ userGesture = false } = {}) {
   setVmState('running');
   let sawStart = false;
   runtime = startRuntime(compiled.bytecode, {
-    stdout: (text) => appendNote(text.replace(/\n$/, ''), 'note', currentEntry),
-    stderr: (text) => appendNote(text.replace(/\n$/, ''), 'stderr', currentEntry),
+    stdout: (text) => appendStreamNote(text, 'stdout', currentEntry),
+    stderr: (text) => appendStreamNote(text, 'stderr', currentEntry),
     stage: handleStageOp,
     started: () => {
       sawStart = true;

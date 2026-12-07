@@ -161,6 +161,19 @@ test('feature matrix reports support and missing mruby/c features', async ({ pag
   await assertClean(page, diagnostics);
 });
 
+test('long stdout lines remain one copyable output stream', async ({ page }) => {
+  const diagnostics = await collectDiagnostics(page);
+  await page.goto('/mrubyc-wasm/');
+  await waitForBoot(page);
+  await typeAndRun(page, 'print "a" * 5000');
+  const entry = page.locator('.irb-entry').last();
+  await expect(entry).toContainText('finished normally', { timeout: 8_000 });
+  await expect(entry.locator('.irb-stdout')).toHaveCount(1);
+  const text = await entry.locator('.irb-stdout').textContent();
+  expect(text).toBe('a'.repeat(5000));
+  await assertClean(page, diagnostics);
+});
+
 test('output printed before a tight loop survives Kill', async ({ page }) => {
   const diagnostics = await collectDiagnostics(page);
   await page.goto('/mrubyc-wasm/');
