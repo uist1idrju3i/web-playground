@@ -17,6 +17,8 @@ export default [
       'public_html/tsumiki/vendor/**',
       'public_html/ruby-wasm/vendor/**',
       'public_html/mruby-wasm/mruby-playground.js',
+      'public_html/mrubyc-wasm/mrbc-runner.js',
+      'public_html/mrubyc-wasm/mrubyc-playground.js',
     ],
   },
   js.configs.recommended,
