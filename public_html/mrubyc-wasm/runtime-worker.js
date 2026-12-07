@@ -114,8 +114,12 @@ function finish(status) {
   finished = true;
   stopTimer();
   const finalStatus = moduleInstance?._mrubyc_pg_finish() || status;
-  flushOutputs();
-  postToMain({ type: 'done', status: finalStatus });
+  // The upstream HAL flushes unterminated print output in a microtask. Defer
+  // completion by one macrotask so those bytes are posted before 'done'.
+  setTimeout(() => {
+    flushOutputs();
+    postToMain({ type: 'done', status: finalStatus });
+  }, 0);
 }
 
 function pump() {
