@@ -1,0 +1,17 @@
+diff --git a/src/c_math.c b/src/c_math.c
+index 8c4d25d..e9f4acb 100644
+--- a/src/c_math.c
++++ b/src/c_math.c
+@@ -180,7 +180,11 @@ static void c_math_ldexp(mrbc_vm *vm, mrbc_value v[], int argc)
+ */
+ static void c_math_log(mrbc_vm *vm, mrbc_value v[], int argc)
+ {
+-  v[0] = mrbc_float_value(vm, log( to_double(vm, &v[1]) ));
++  double result = log( to_double(vm, &v[1]) );
++  if( argc == 2 ) {
++    result /= log( to_double(vm, &v[2]) );
++  }
++  v[0] = mrbc_float_value(vm, result);
+ }
+ 
+ //================================================================

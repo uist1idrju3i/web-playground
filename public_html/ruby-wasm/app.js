@@ -705,12 +705,12 @@ const checks = [
     items: [
       {
         name: 'JS.eval (documented limit)',
-        desc: "string eval is forbidden by this page's CSP — raises EvalError by design",
+        desc: "string eval is forbidden by this page's CSP — raises JS::Error by design",
         expectedLimit: true,
         run: async () =>
           evalOk(
             await send('eval', {
-              code: 'begin; JS.eval("return 1"); "worked"; rescue EvalError; "limited"; end',
+              code: 'begin; JS.eval("return 1"); "worked"; rescue JS::Error; "limited"; end',
             }),
             'limited',
           ),
@@ -726,7 +726,7 @@ const checks = [
         desc: 'a plain JS object becomes JS::Object inside Ruby',
         run: async () => {
           const r = await send('wrapCall', {
-            code: '->(o) { o[:v] + 1 }',
+            code: '->(o) { o[:v].to_i + 1 }',
             method: 'call',
             arg: { v: 41 },
           });
@@ -738,7 +738,7 @@ const checks = [
         desc: 'RbValue.callAsync can await JS promises inside Ruby',
         run: async () => {
           const r = await send('callAsync', {
-            code: '->(n) { JS.global[:Promise].call(:resolve, n * 2).await }',
+            code: '->(n) { JS.global[:Promise].call(:resolve, n.to_i * 2).await }',
             method: 'call',
             args: [21],
           });

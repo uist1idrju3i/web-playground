@@ -208,7 +208,7 @@ raise "boom from mruby/c"
       {
         id: 'infinite-loop',
         title: 'Infinite loop (use Kill VM)',
-        note: 'the bounded scheduler keeps the tab responsive; kill terminates the worker',
+        note: 'the isolated worker keeps the tab responsive; kill terminates it',
         code: `n = 0
 loop do
   n += 1
@@ -249,6 +249,16 @@ export const featureChecks = [
     code: `sleep 0.01\nputs "awake"`,
   },
   {
+    id: 'tasks',
+    name: 'Task::Queue',
+    description: 'cooperative Task objects and the blocking queue primitive',
+    expect: 'pass',
+    code: `puts Task.current.class
+q = Task::Queue.new
+q << 1
+puts q.pop`,
+  },
+  {
     id: 'pattern',
     name: 'Simple pattern matching',
     description: 'case/in works for simple array shapes, with documented edge differences',
@@ -279,8 +289,9 @@ export const featureChecks = [
   {
     id: 'math',
     name: 'Math module',
-    description: 'MRBC_USE_MATH is disabled in this size-first build',
-    expect: 'limited',
-    code: `Math.sqrt(4)`,
+    description: 'MRBC_USE_MATH is enabled for browser use at a small size cost',
+    expect: 'pass',
+    code: `raise "bad sqrt" unless Math.sqrt(4) == 2
+raise "bad log base" unless Math.log(16, 2) > 3.999999 && Math.log(16, 2) < 4.000001`,
   },
 ];

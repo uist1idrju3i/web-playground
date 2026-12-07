@@ -415,9 +415,8 @@ async function handle(message) {
     }
     case 'callAsync': {
       const target = vm.eval(String(message.code ?? ''));
-      return collect(() =>
-        target.callAsync(String(message.method ?? 'call'), ...(message.args ?? [])),
-      );
+      const args = (message.args ?? []).map((arg) => vm.wrap(arg));
+      return collect(() => target.callAsync(String(message.method ?? 'call'), ...args));
     }
     case 'stdin':
       return writeStdin(String(message.text ?? ''));

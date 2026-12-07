@@ -35,6 +35,9 @@ git -C "$MRUBY_CACHE" submodule update --init --recursive --depth 1
 
 mkdir -p "$OUT_DIR"
 cp "$MRUBY_CACHE/LICENSE" "$OUT_DIR/mruby.LICENSE.txt"
+cp "$MRUBY_CACHE/mrbgems/mruby-compiler/LICENSE" "$OUT_DIR/mruby-compiler2.LICENSE.txt"
+cp "$MRUBY_CACHE/mrbgems/mruby-compiler/lib/prism/LICENSE.md" "$OUT_DIR/prism.LICENSE.txt"
+cp "$ROOT/wasm/apps/licenses/prism-utf8.LICENSE.txt" "$OUT_DIR/prism-utf8.LICENSE.txt"
 
 emcc "$APP_DIR/host.c" \
   "$MRUBY_CACHE/build/$BUILD_NAME/lib/libmruby.a" \
@@ -50,6 +53,6 @@ emcc "$APP_DIR/host.c" \
   --no-entry \
   -o "$OUT_DIR/mruby-playground.js"
 
-chmod 644 "$OUT_DIR/mruby-playground.js" "$OUT_DIR/mruby-playground.wasm" "$OUT_DIR/mruby.LICENSE.txt"
+chmod 644 "$OUT_DIR/mruby-playground.js" "$OUT_DIR/mruby-playground.wasm" "$OUT_DIR/mruby.LICENSE.txt" "$OUT_DIR/mruby-compiler2.LICENSE.txt" "$OUT_DIR/prism.LICENSE.txt" "$OUT_DIR/prism-utf8.LICENSE.txt"
 ls -lh "$OUT_DIR/mruby-playground.js" "$OUT_DIR/mruby-playground.wasm"
 sha256sum "$OUT_DIR/mruby-playground.js" "$OUT_DIR/mruby-playground.wasm"

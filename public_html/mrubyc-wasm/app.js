@@ -4,8 +4,8 @@ import { base64UrlDecode, base64UrlEncode } from '/mrubyc-wasm/share-codec.js';
 
 const SOURCE_LIMIT = 128 * 1024;
 const STATIC_METRICS = {
-  compiler: '437 KiB wasm + 55 KiB glue',
-  runtime: '112 KiB wasm + 11 KiB glue',
+  compiler: '327 KiB wasm + 55 KiB glue',
+  runtime: '132 KiB wasm + 11 KiB glue',
   pool: '65,536 bytes',
 };
 
@@ -111,7 +111,7 @@ function bootStage(stage) {
 
 function renderBootMetrics() {
   const rows = [
-    ['Compiler', `mruby mrbc 4.0.0 · ${STATIC_METRICS.compiler}`],
+    ['Compiler', `mruby mrbc 4.1.0 · ${STATIC_METRICS.compiler}`],
     ['Runtime', `mruby/c upstream master · ${STATIC_METRICS.runtime}`],
     ['VM memory pool', STATIC_METRICS.pool],
     ['Execution model', 'fresh worker + fresh memory pool per run'],
@@ -139,6 +139,19 @@ function appendNote(text, kind = 'note', parent = els.irbLog) {
   line.textContent = text;
   parent.append(line);
   line.scrollIntoView({ block: 'nearest' });
+  return line;
+}
+
+function appendStreamNote(text, kind, parent) {
+  const lineClass = kind === 'stderr' ? 'irb-stderr' : 'irb-stdout';
+  const last = parent.lastElementChild;
+  if (last?.dataset.stream === kind && last.classList.contains(lineClass)) {
+    last.textContent += text;
+    last.scrollIntoView({ block: 'nearest' });
+    return last;
+  }
+  const line = appendNote(text, kind, parent);
+  line.dataset.stream = kind;
   return line;
 }
 
@@ -461,8 +474,8 @@ async function runCurrent({ userGesture = false } = {}) {
   setVmState('running');
   let sawStart = false;
   runtime = startRuntime(compiled.bytecode, {
-    stdout: (text) => appendNote(text.replace(/\n$/, ''), 'note', currentEntry),
-    stderr: (text) => appendNote(text.replace(/\n$/, ''), 'stderr', currentEntry),
+    stdout: (text) => appendStreamNote(text, 'stdout', currentEntry),
+    stderr: (text) => appendStreamNote(text, 'stderr', currentEntry),
     stage: handleStageOp,
     started: () => {
       sawStart = true;

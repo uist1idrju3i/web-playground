@@ -4,28 +4,29 @@
 
 ## Architecture
 
-| Layer              | Files                                                   | Role                                                                 |
-| ------------------ | ------------------------------------------------------- | -------------------------------------------------------------------- |
-| UI                 | `public_html/mrubyc-wasm/index.html`, `app.css`         | Workbench, pipeline display, bytecode/memory metrics, feature matrix |
-| Orchestration      | `public_html/mrubyc-wasm/app.js`                        | Editor/share state, compiler/runtime workers, stage bridge, kill     |
-| Compiler worker    | `public_html/mrubyc-wasm/compiler-worker.js`            | Creates a fresh mrbc wasm instance for every compilation             |
-| Runtime worker     | `public_html/mrubyc-wasm/runtime-worker.js`             | One worker per run; bounded scheduler slices and input forwarding    |
-| Native host        | `wasm/apps/mrubyc-playground/host.c`                    | mruby/c bootstrap, task lifecycle, Stage/Input/Host C methods        |
-| Generated runtime  | `public_html/mrubyc-wasm/mrubyc-playground.js`, `.wasm` | Committed mruby/c Emscripten output                                  |
-| Generated compiler | `public_html/mrubyc-wasm/mrbc-runner.js`, `.wasm`       | Committed mruby `mrbc` Emscripten output                             |
+| Layer              | Files                                                   | Role                                                                  |
+| ------------------ | ------------------------------------------------------- | --------------------------------------------------------------------- |
+| UI                 | `public_html/mrubyc-wasm/index.html`, `app.css`         | Workbench, pipeline display, bytecode/memory metrics, feature matrix  |
+| Orchestration      | `public_html/mrubyc-wasm/app.js`                        | Editor/share state, compiler/runtime workers, stage bridge, kill      |
+| Compiler worker    | `public_html/mrubyc-wasm/compiler-worker.js`            | Creates a fresh mrbc wasm instance for every compilation              |
+| Runtime worker     | `public_html/mrubyc-wasm/runtime-worker.js`             | One worker per run; cooperative sleep scheduling and input forwarding |
+| Native host        | `wasm/apps/mrubyc-playground/host.c`                    | mruby/c bootstrap, task lifecycle, Stage/Input/Host C methods         |
+| Generated runtime  | `public_html/mrubyc-wasm/mrubyc-playground.js`, `.wasm` | Committed mruby/c Emscripten output                                   |
+| Generated compiler | `public_html/mrubyc-wasm/mrbc-runner.js`, `.wasm`       | Committed mruby `mrbc` Emscripten output                              |
 
 The compiler worker is a worker-only Emscripten module. It writes `/input.rb` into its private MEMFS, runs `mrbc -o /out.mrb /input.rb`, and transfers the bytes back. The runtime worker allocates those bytes in wasm memory and calls `mrbc_create_task`. mruby/c keeps instruction pointers inside that original bytecode buffer, so the buffer remains owned by the VM until `mrubyc_pg_finish`.
 
-Every page Run creates a fresh runtime worker and therefore a fresh 64 KiB allocator pool. This matches mruby/c as an embedded program runner; it is not a persistent REPL. Kill terminates the worker as a hard boundary for runaway programs.
+Every compilation creates a fresh compiler wasm instance, and every page Run creates a fresh runtime worker with a fresh 64 KiB mruby/c allocator pool. Both compiler and runtime linear memories start at 2 MiB instead of Emscripten's 16 MiB default and may grow up to a bounded 64 MiB only when compilation or execution needs more memory. This matches mruby/c as an embedded program runner; it is not a persistent REPL. Kill terminates the worker as a hard boundary for runaway programs.
 
-The scheduler uses `mrbc_run_step()` in bounded slices and sets the VM preemption flag before each slice. This keeps sleeping and tight-loop programs from blocking the browser thread. Browser input is polling based (`Input.button_pressed?` and `Input.key`) because C cannot safely synchronously call Ruby blocks in mruby/c.
+The scheduler starts each run with `mrbc_run_step()`. Compute-bound Ruby code executes inside its disposable worker at full wasm speed; it does not block the browser's main thread. The app overrides `Kernel#sleep` so sleeping tasks explicitly hand control back to the outer scheduler. Interactive input loops therefore use short sleeps: because a worker cannot process forwarded input while one uninterrupted wasm call is still running, input polling is cooperative rather than preemptive. Browser input is polling based (`Input.button_pressed?` and `Input.key`) because C cannot safely synchronously call Ruby blocks in mruby/c.
 
 ## Versions and security notes
 
-- mruby compiler: mruby 4.0.0, commit `831da26b9021de0369d17b71b5667e2941a1a32d`.
+- mruby compiler: mruby 4.1.0, commit `ee059445af5fde67054fb5207482b72cc1d2e1aa`; its mrbc reports RITE0400 with Prism 1.9.0.
 - mruby/c: upstream master commit `0e9c894c91c5c8543e05ea8e872c5bddb04b4ebd`.
 - The mruby/c commit is intentionally newer than the `release4.0.0` tag because it includes the CVE-2026-86547 `OP_ENTER` null `callinfo_tail` guard.
 - RITE binary version: `RITE0400`; the compiler and VM are intentionally version matched.
+- The runtime keeps mruby/c's default fixed-width 32-bit Integer and byte-oriented String modes. `MRBC_USE_MATH` is enabled because its browser artifact cost is small; optional UTF-8 String mode remains unevaluated rather than silently enabled.
 
 Only trusted, compiler-generated bytecode is executed. The UI has no user `.mrb` upload path. Shared `#c=` links load source into the editor but do not execute it until the recipient explicitly presses Compile & Run. Editing source is still untrusted input to the compiler, but compilation happens in the compiler worker and execution in a separate runtime worker. Runtime text output is capped per run, and direct stage bridge operations are capped at 2,048 per run, so an accidental tight output loop cannot make the Kill control unresponsive. When a failing program exceeded the text cap, the worker appends a small final dropped-output tail because mruby/c reports uncaught exceptions on stdout.
 
