@@ -50,6 +50,7 @@
 
 #snippet-select {
   min-width: 190px;
+  min-height: 44px;
   padding: 7px 10px;
   border: 1px solid var(--wb-line);
   border-radius: 0.6rem;

@@ -432,6 +432,7 @@ async function runCurrent({ userGesture = false } = {}) {
     if (token !== runToken) return;
     const message = failure?.error?.message ?? failure?.stderr ?? 'mrbc failed';
     appendNote(`CompileError: ${message}`, 'error', currentEntry);
+    els.bytecodeView.textContent = 'Compilation failed; no bytecode was sent to the VM.';
     renderRunMetrics([
       ['Source bytes', String(new TextEncoder().encode(source).byteLength)],
       ['Compiler', 'failed'],

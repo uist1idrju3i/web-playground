@@ -89,6 +89,8 @@ test('compile errors are reported and the page can compile again', async ({ page
   await expect(page.locator('.irb-entry').last()).toContainText('CompileError', {
     timeout: 10_000,
   });
+  await expect(page.locator('#bytecode-view')).toContainText('Compilation failed');
+  await expect(page.locator('#bytecode-view')).not.toContainText('RITE0400');
   await expect(page.locator('#vm-state')).toContainText('ready');
   await typeAndRun(page, 'puts "recovered after syntax error"');
   await expect(page.locator('.irb-entry').last()).toContainText('recovered after syntax error');
@@ -166,6 +168,28 @@ test('kill terminates a runaway worker and the next run starts cleanly', async (
   await expect(page.locator('#vm-state')).toContainText('ready');
   await typeAndRun(page, 'puts "alive after kill"');
   await expect(page.locator('.irb-entry').last()).toContainText('alive after kill');
+  await assertClean(page, diagnostics);
+});
+
+test('rapid repeated run gestures collapse into one execution', async ({ page }) => {
+  const diagnostics = await collectDiagnostics(page);
+  await page.goto('/mrubyc-wasm/');
+  await waitForBoot(page);
+  await expect(page.locator('.irb-entry').last()).toContainText('finished normally');
+  const before = await page.locator('.irb-entry').count();
+  await typeAndRun(page, 'sleep 1\nputs "late"');
+  await expect(page.locator('.irb-entry').last()).toContainText('finished normally', {
+    timeout: 8_000,
+  });
+  await page.evaluate(() => {
+    const button = document.querySelector('#run-button');
+    button.click();
+    button.click();
+    button.click();
+  });
+  await expect(page.locator('.irb-entry').last()).toContainText('late', { timeout: 8_000 });
+  await expect(page.locator('.irb-entry').last()).toContainText('finished normally');
+  expect(await page.locator('.irb-entry').count()).toBe(before + 2);
   await assertClean(page, diagnostics);
 });
 
@@ -266,6 +290,10 @@ for (const viewport of [
       expect(control.right).toBeLessThanOrEqual(bounds.viewportWidth);
       expect(control.height).toBeGreaterThanOrEqual(24);
     }
+    const selectHeight = await page
+      .locator('#snippet-select')
+      .evaluate((el) => el.getBoundingClientRect().height);
+    expect(selectHeight).toBeGreaterThanOrEqual(44);
     await assertClean(page, diagnostics);
   });
 }

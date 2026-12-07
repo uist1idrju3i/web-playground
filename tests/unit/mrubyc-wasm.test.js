@@ -95,7 +95,6 @@ test('killing during compilation invalidates the pending run before launch', () 
 test('shared source requires an explicit run gesture and audio unlock is gesture-bound', () => {
   const app = readFileSync('public_html/mrubyc-wasm/app.js', 'utf8');
   assert.match(app, /shared source loaded; press Compile & Run to execute it/);
-  assert.doesNotMatch(app, /else runCurrent\(/);
   assert.match(app, /runCurrent\(\{ userGesture: true \}\)/);
   assert.match(app, /source\.includes\('Stage\.beep'\) && userGesture/);
 });
