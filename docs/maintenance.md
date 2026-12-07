@@ -7,6 +7,14 @@
 3. Pin exact versions, update the lockfile, run `npm audit signatures`, and complete `npm test`.
 4. Keep generated outputs reproducible and review any license or security impact.
 
+### mruby/c compiler alignment (2026-12-07)
+
+**mruby `mrbc` compiler for `/mrubyc-wasm/` 4.0.0 → 4.1.0.** The mruby/c playground had kept the older compiler even after `/mruby-wasm/` moved to mruby 4.1.0. Before adopting the update, the pinned 4.1.0 `include/mruby/dump.h` and `include/mruby/ops.h` were compared with 4.0.0: both still emit `RITE0400`/`RITE_VM_VER 0400` and the opcode definitions are unchanged, so the upstream mruby/c runtime remains bytecode-compatible. The resulting host `mrbc --version` reports `RITE0400` with `Parser: Prism-1.9.0`. This adopts the parser/compiler security and stability fixes already reviewed in the mruby 4.0.0 → 4.1.0 runtime update without changing the mruby/c bytecode format.
+
+Build-system adaptations: mruby 4.1 places the host-side compiler in `build/mrbc/default/bin/mrbc` rather than `build/host/bin/mrbc`; the obsolete `stub.o` input was removed and the link now uses the generated `libmruby.a`. The compiler wasm artifact shrinks from 447,156 to 335,253 bytes. License recheck found that mruby 4.1 embeds `mruby-compiler2` and Prism in both mruby compiler/runtime artifacts, so the compiler2, Prism, and Prism UTF-8-table license notices are now vendored next to both artifacts and asserted by unit tests.
+
+**mruby/c `MRBC_USE_MATH` enabled.** Browser use favors the standard `Math` module over the last few KiB of embedded size. Enabling it grows the runtime wasm from 114,368 to 134,775 bytes (gzip-9 estimate 47,924 to 60,439), but the compiler update leaves the total mruby/c pipeline smaller overall: 537,225 bytes raw and 207,763 bytes gzip-9 estimated, versus 628,220 raw and 212,856 estimated before this pass. UTF-8 String mode remains unevaluated; unlike mruby's known `String#insert` UTF-8 bug, mruby/c has an independent implementation, so acceptance requires its own indexing/mutation matrix rather than either automatic rejection or automatic adoption.
+
 ### Ruby runtimes update (2026-12-06)
 
 **ruby.wasm `@ruby/3.4-wasm-wasi` → `@ruby/4.0-wasm-wasi`, both 2.10.1.** Reviewed the ruby.wasm package contents/changes and the complete Ruby 4.0.0 NEWS relative to the previously embedded Ruby 3.4.1, then verified behavior against the actual wasm artifact in Node. The stable runtime package embeds CRuby 4.0.0 (2025-12-25, revision 553f1675f3) with Prism; the host `browser.umd.js` is byte-identical between the 3.4 and 4.0 stable packages. The compressed artifact is reproduced exactly with `gzip -9` including the original filename/mtime metadata.

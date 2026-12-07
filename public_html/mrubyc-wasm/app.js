@@ -4,8 +4,8 @@ import { base64UrlDecode, base64UrlEncode } from '/mrubyc-wasm/share-codec.js';
 
 const SOURCE_LIMIT = 128 * 1024;
 const STATIC_METRICS = {
-  compiler: '437 KiB wasm + 55 KiB glue',
-  runtime: '112 KiB wasm + 11 KiB glue',
+  compiler: '327 KiB wasm + 55 KiB glue',
+  runtime: '132 KiB wasm + 11 KiB glue',
   pool: '65,536 bytes',
 };
 
@@ -111,7 +111,7 @@ function bootStage(stage) {
 
 function renderBootMetrics() {
   const rows = [
-    ['Compiler', `mruby mrbc 4.0.0 · ${STATIC_METRICS.compiler}`],
+    ['Compiler', `mruby mrbc 4.1.0 · ${STATIC_METRICS.compiler}`],
     ['Runtime', `mruby/c upstream master · ${STATIC_METRICS.runtime}`],
     ['VM memory pool', STATIC_METRICS.pool],
     ['Execution model', 'fresh worker + fresh memory pool per run'],

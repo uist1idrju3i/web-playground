@@ -60,10 +60,20 @@ test('mruby/c and compiler licenses and pinned rebuild inputs are present', () =
     readFileSync('public_html/mrubyc-wasm/mruby-compiler.LICENSE.txt', 'utf8'),
     /mruby developers/,
   );
+  assert.match(
+    readFileSync('public_html/mrubyc-wasm/mruby-compiler2.LICENSE.txt', 'utf8'),
+    /HASUMI Hitoshi/,
+  );
+  assert.match(readFileSync('public_html/mrubyc-wasm/prism.LICENSE.txt', 'utf8'), /Shopify/);
+  assert.match(
+    readFileSync('public_html/mrubyc-wasm/prism-utf8.LICENSE.txt', 'utf8'),
+    /Bjoern Hoehrmann/,
+  );
   const build = readFileSync('scripts/build-mrubyc-wasm.sh', 'utf8');
   assert.match(build, /0e9c894c91c5c8543e05ea8e872c5bddb04b4ebd/);
-  assert.match(build, /831da26b9021de0369d17b71b5667e2941a1a32d/);
+  assert.match(build, /ee059445af5fde67054fb5207482b72cc1d2e1aa/);
   assert.match(build, /sINITIAL_MEMORY=2097152/);
+  assert.match(build, /MRBC_USE_MATH=1/);
   const host = readFileSync('wasm/apps/mrubyc-playground/host.c', 'utf8');
   assert.match(host, /mrubyc_pg_boot/);
   assert.match(host, /c_browser_sleep/);

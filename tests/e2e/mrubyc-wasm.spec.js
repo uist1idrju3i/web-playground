@@ -155,6 +155,9 @@ test('feature matrix reports support and missing mruby/c features', async ({ pag
   const taskRow = rows.filter({ hasText: 'Task::Queue' });
   await taskRow.locator('.feature-run').click();
   await expect(taskRow.locator('.status-chip')).toContainText('pass', { timeout: 8_000 });
+  const mathRow = rows.filter({ hasText: 'Math module' });
+  await mathRow.locator('.feature-run').click();
+  await expect(mathRow.locator('.status-chip')).toContainText('pass', { timeout: 8_000 });
   const regexpRow = rows.filter({ hasText: 'Regexp literals' });
   await regexpRow.locator('.feature-run').click();
   await expect(regexpRow.locator('.status-chip')).toContainText('limited', { timeout: 8_000 });

@@ -289,8 +289,8 @@ puts q.pop`,
   {
     id: 'math',
     name: 'Math module',
-    description: 'MRBC_USE_MATH is disabled in this size-first build',
-    expect: 'limited',
-    code: `Math.sqrt(4)`,
+    description: 'MRBC_USE_MATH is enabled for browser use at a small size cost',
+    expect: 'pass',
+    code: `raise "bad sqrt" unless Math.sqrt(4) == 2`,
   },
 ];

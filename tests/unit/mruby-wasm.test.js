@@ -60,6 +60,15 @@ test('mruby license and rebuild inputs are present', () => {
     /mruby developers/,
   );
   assert.match(
+    readFileSync('public_html/mruby-wasm/mruby-compiler2.LICENSE.txt', 'utf8'),
+    /HASUMI Hitoshi/,
+  );
+  assert.match(readFileSync('public_html/mruby-wasm/prism.LICENSE.txt', 'utf8'), /Shopify/);
+  assert.match(
+    readFileSync('public_html/mruby-wasm/prism-utf8.LICENSE.txt', 'utf8'),
+    /Bjoern Hoehrmann/,
+  );
+  assert.match(
     readFileSync('scripts/build-mruby-wasm.sh', 'utf8'),
     /ee059445af5fde67054fb5207482b72cc1d2e1aa/,
   );
