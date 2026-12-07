@@ -55,7 +55,6 @@ test('tsumiki boots, plays a piece, and saves a signed run', async ({ page }, te
     globalThis.localStorage.setItem('wp-tsumiki-save-v1', JSON.stringify(env));
   });
   await page.reload();
-  await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
   await expect(page.locator('#save-warning')).toBeVisible();
   const corrupt = await page.evaluate(() =>
     globalThis.localStorage.getItem('wp-tsumiki-save-v1.corrupt'),
