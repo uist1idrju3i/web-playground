@@ -1,0 +1,611 @@
+{
+  "repo_notes": [
+    {
+      "content": "Audience and documentation priorities: write for engineers onboarding into web-playground, device/browser testers, maintainers, and AI coding agents. Prioritize precise architecture, executable contracts, source links, operational caveats, and cross-references over marketing descriptions. Every page should help a reader modify the repository safely: identify the source files that matter, the invariants that must not be weakened, the tests that prove behavior, and the owner-managed or physical-device gaps that remain outside CI.",
+      "author": "web-playground maintainers"
+    },
+    {
+      "content": "Full trilingual output is a hard requirement chosen by the repository owner. Every generated wiki page must present all substantive content in English, Japanese (日本語), and Simplified Chinese (简体中文), not merely a glossary. Use a consistent order: English first, then 日本語, then 简体中文. Major headings should use the compact form 'English / 日本語 / 简体中文'; body content should use labelled blocks such as 'EN:', 'JA:' (or '日本語:'), and 'ZH:' (or '简体中文:'). The three language blocks must carry the same technical meaning and completeness; do not make one language a short summary while another contains the details. Keep file paths, commands, API names, class/function names, error literals, protocol names, and code identifiers untranslated. Mermaid node labels may stay in English when needed for diagram reliability, but every diagram caption must be trilingual. In tables, either use EN/JA/ZH columns for explanatory text or repeat the explanatory cell in the canonical language order; never drop a language because the table becomes wide.",
+      "author": "web-playground maintainers"
+    },
+    {
+      "content": "Source-of-truth hierarchy: prefer executable source code, checked-in fixtures, tests, and build scripts over prose documentation; prefer hand-written documentation over generated documentation; prefer generated outputs only when explaining what is actually deployed. If sources disagree, do not silently average or copy the stale statement. State the exact discrepancy, cite both sources, and use the implementation as the current behavioral truth. A known example: public_html/library/js/wasm-probes.js currently defines 16 Layer 1 probe IDs, while some prose still says 17; count the executable registry before repeating any number.",
+      "author": "web-playground maintainers"
+    },
+    {
+      "content": "Repository shape and emphasis: this is a zero-production-build static site under public_html/ served by Cloudflare Pages, with shared runtime code only in public_html/library/, hand-written tooling in scripts/, unit/E2E/Servo tests in tests/, WAT/Rust/C/mruby sources in wasm/, and native shells in native/. Cover all ten portal apps: Browser Features, Prompt API Lab, Baked Mochocho, Tsumiki, Star Hopper, Senko Hanabi, Ruby.wasm Playground, mruby.wasm Playground, mruby/c.wasm Playground, and PONG Programming Battle. Give extra depth to the Ruby/WASM runtimes and PONG because they carry the densest implementation contracts.",
+      "author": "web-playground maintainers"
+    },
+    {
+      "content": "Security and stability invariants are non-negotiable: JavaScript/CSS load only from the site origin or exact version-pinned cdnjs URLs with strong SRI and crossorigin=anonymous; no other third-party resource origin; no 'unsafe-inline' or 'unsafe-eval'; every securitypolicyviolation is fatal in the runtime gate; permission prompts must never be triggered during page load; apps call checkRequirements before relying on capabilities. Documentation must repeatedly distinguish fixing a source violation from weakening a gate, and must not recommend Cloudflare HTML-rewriting features such as Rocket Loader, Speed Brain, or automatic analytics injection.",
+      "author": "web-playground maintainers"
+    },
+    {
+      "content": "Always distinguish hand-written, generated, vendored, and binary artifacts. Generated browser-feature data, capability reference, WASM probe modules, prefecture data, toolchain outputs, and compiled app WASM files are regenerated from sources; never describe them as files to edit directly. Vendored runtimes and license texts have provenance and attribution constraints. Binary WASM artifacts matter to deployment, but their behavioral documentation should trace back to WAT, Rust, C, build_config.rb, scripts, manifests, and tests.",
+      "author": "web-playground maintainers"
+    },
+    {
+      "content": "WebAssembly documentation must preserve provenance and reproducibility. Explain the difference between Layer 1 feature probes, Layer 2 toolchain profiles, app-specific Rust no_std simulation crates, ruby.wasm's packaged CRuby artifact, the custom mruby embedding, and the separate mruby/c compiler/runtime pair. Mention pinned toolchains, deterministic rebuild or byte-compare checks, manifest hashes, memory growth bounds, SIMD/baseline variants, license notices, and exact build scripts where applicable. Do not treat a WASM binary as self-explanatory.",
+      "author": "web-playground maintainers"
+    },
+    {
+      "content": "Testing and support claims must be precise. Playwright tests measure bundled Chromium/WebKit/Firefox engine builds, while Servo is a pinned servoshell driven through W3C WebDriver; neither is a comprehensive physical-device matrix. All iOS/iPadOS browsers use WebKit. 'untestable' means a safe probe could not establish support and is not evidence of unsupported. Headless runners may skip WebGPU/audio paths. Say exactly which tests exist and which physical-device, real-browser-release, hosted Cloudflare, or native-shell behavior remains unverified.",
+      "author": "web-playground maintainers"
+    },
+    {
+      "content": "Dependency, licensing, and attribution discipline is part of the product. Versions are exact pins; dependency updates require complete changelog review and maintenance notes. Vendored third-party software requires upstream license texts and THIRD_PARTY_NOTICES.md coverage. Documentation should call out license-relevant runtime artifacts (mruby, mruby-compiler2, Prism, prism-utf8, Rapier, ruby.wasm/browser.umd.js) and must not encourage copying upstream code or notices out of context. Do not add credentials, private tokens, or owner secrets to examples.",
+      "author": "web-playground maintainers"
+    },
+    {
+      "content": "Use consistent trilingual terminology across all pages. Preferred glossary: capability detection = 機能検出 = 能力检测; requirements gating = 要件ゲーティング = 需求门控; runtime probe = 実行時プローブ = 运行时探针; signed storage = 署名付きストレージ = 签名存储; rollback protection = ロールバック保護 = 回滚保护; static resource gate = 静的リソースゲート = 静态资源门禁; cross-origin isolation = クロスオリジン分離 = 跨源隔离; statechart = ステートチャート = 状态图; deterministic simulation = 決定的シミュレーション = 确定性仿真; supply chain = サプライチェーン = 供应链; toolchain provenance = ツールチェーン来歴 = 工具链来源; untestable = 判定不能 = 无法测试. Use these consistently, while keeping official API names such as WebGPU, WebAssembly, Content-Security-Policy, and checkRequirements in their canonical form.",
+      "author": "web-playground maintainers"
+    }
+  ],
+  "pages": [
+    {
+      "title": "Web Playground Overview & Personas",
+      "purpose": "Document the site's purpose, complete app catalog, personas, repository map, deployment shape, and the boundary between hand-written, generated, vendored, and owner-managed pieces.",
+      "page_notes": [
+        {
+          "content": "Source priority: README.md, docs/README.md, docs/architecture.md, public_html/index.html, AGENTS.md, package.json, .nvmrc, docs/learning-path.md, docs/browser-support.md, and docs/maintenance.md. Use the portal index as the authoritative current app catalog. Do not rely on the shorter README app list when it omits newer apps.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain that Web Playground is a zero-production-build static site for measuring and exercising real browser capabilities. Describe the portal, all ten apps with routes and one-line roles, the five personas (learner, device tester, app author, AI agent, maintainer), top-level directory ownership, the production custom domain, and the distinction between source, generated output, vendored runtime, and external owner-managed settings.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite npm test as the aggregate local gate, but explain that this overview is navigational rather than a test procedure. Explicitly report that physical devices are not comprehensively tested, real Safari/Firefox release channels can differ from Playwright builds, and custom-domain/DNS/Pages settings are owner-managed. Mention that the README app list can lag the portal and should not be treated as exhaustive.",
+          "author": "web-playground maintainers"
+        }
+      ]
+    },
+    {
+      "title": "Architecture & Data Flow",
+      "purpose": "Explain the end-to-end static-site architecture, runtime data flow, generation pipeline, security gates, and deployment path from repository sources to Cloudflare Pages.",
+      "page_notes": [
+        {
+          "content": "Source priority: docs/architecture.md, public_html/index.html, public_html/_headers, public_html/library/js/capabilities.js, public_html/library/js/requirements.js, public_html/library/js/feature-probe.js, public_html/library/js/wasm-probes.js, scripts/generate-feature-data.mjs, scripts/generate-wasm-probes.mjs, scripts/generate-capability-reference.mjs, scripts/generate-prefecture-data.mjs, and scripts/serve.mjs.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: diagram and explain the path visitor browser → public_html HTML app → shared library runtime → capability/feature/WASM probes → generated same-origin data. Also diagram source data/toolchains → generator scripts → checked-in generated artifacts → static deployment. Explain no production build step, same-origin resource loading, cdnjs exception, runtime read-only probing, COOP/COEP/CORP context, and how CI gates sit between source edits and deployable static files.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: use tests/e2e/resource-policy.spec.js, tests/unit/headers.test.js, and npm run check:generated as the verification anchors. Explain that generated files must be regenerated rather than patched, COEP can block otherwise CORS-valid resources, and Cloudflare Pages serves committed files directly. Do not invent a backend, service worker, or build-time bundler; none is part of the production architecture.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Web Playground Overview & Personas"
+    },
+    {
+      "title": "Development Workflow & Agent Governance",
+      "purpose": "Document the pinned development environment, npm workflows, AGENTS.md invariants, project skills, app-authoring procedure, dependency-update discipline, and definition of done.",
+      "page_notes": [
+        {
+          "content": "Source priority: AGENTS.md, .agents/skills/building-browser-apps/SKILL.md, .agents/skills/maintaining-web-playground/SKILL.md, the other .agents/skills/*/SKILL.md files, package.json, .nvmrc, eslint.config.js, .prettierrc.json, docs/adding-an-app.md, docs/maintenance.md, and docs/ci-cd.md.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain Node 24 pinning, npm ci --ignore-scripts, npm audit signatures, generate/check/test/serve scripts, the tiered local definition of done, the four-engine CI meaning of ci-ok, the role of AGENTS.md as invariant constitution, and how detailed procedures live in skills. Cover research/deep-plan expectations for new apps, license rechecks before commits, exact dependency changelog review, generated-file regeneration, and the prohibition on weakening gates.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: describe when docs-only changes use lint/format checks, when app changes need focused unit and Chromium/WebKit E2E tests, and when shared libraries, capabilities, headers, CSP, or test tooling require the full npm test. Mention the repo-specific pitfall that local Node must match the pinned Node 24 line. Do not present CI as a substitute for visual checks where AGENTS.md requires them.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Web Playground Overview & Personas"
+    },
+    {
+      "title": "Security, Privacy & Supply Chain",
+      "purpose": "Document the security model, CSP/SRI/resource policy enforcement, privacy posture, third-party attribution, dependency governance, and GitHub supply-chain workflows.",
+      "page_notes": [
+        {
+          "content": "Source priority: SECURITY.md, THIRD_PARTY_NOTICES.md, docs/external-resources.md, public_html/_headers, scripts/check-external-resources.mjs, tests/e2e/resource-policy.spec.js, tests/e2e/csp-violations.js, tests/unit/headers.test.js, tests/unit/external-resources.test.js, .github/workflows/codeql.yml, dependency-review.yml, scorecard.yml, workflow-lint.yml, dependabot-generated.yml, and package-lock.json.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain the layered enforcement model: static parser gate, runtime E2E request/CSP/WebSocket observation, exact CSP lock tests, browser-enforced _headers, CodeQL, dependency review, OpenSSF Scorecard, zizmor/actionlint, SHA-pinned actions, and minimal permissions. Cover strong SRI and exact cdnjs version paths, no unsafe-inline/unsafe-eval, local browser storage and non-extractable HMAC keys, no committed secrets, license attribution, and the dependabot pull_request_target mitigation boundaries.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: emphasize that every securitypolicyviolation is fatal in the runtime CSP gate and that gate exceptions must not be reintroduced. Distinguish navigation links from loaded resources. Warn that Cloudflare zone features can rewrite HTML or inject report-only CSP even when repository CI is green; deploy-smoke production checks and owner dashboard settings are part of the real security posture. Do not claim the site is anonymous or permission-free in absolute terms; describe measured local behavior precisely.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Web Playground Overview & Personas"
+    },
+    {
+      "title": "Shared Runtime Platform",
+      "purpose": "Provide the architectural map of public_html/library: shared styling, environment/capability detection, requirements gating, signed storage, WASM probes/toolchains, WebMCP, generated data, and their consumers.",
+      "page_notes": [
+        {
+          "content": "Source priority: public_html/library/css/base.css, public_html/library/js/environment.js, capabilities.js, feature-probe.js, requirements.js, signed-storage.js, wasm-probes.js, wasm-probe-worker.js, wasm-toolchains.js, webmcp.js, public_html/library/data/web-features.json, public_html/library/wasm/toolchains/manifest.json, tests/unit/capabilities.test.js, requirements.test.js, signed-storage.test.js, feature-probe.test.js, and environment.test.js.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain module boundaries and dependency direction. The library is the only shared runtime location; apps compose it but do not fork it. Cover base.css as the Japanese-capable system font and layout foundation, environment reporting, capability registry metadata, conservative feature probes, requirements evaluation, signed persistence, WASM probe execution, toolchain aggregation, optional WebMCP tool registration, and generated data consumed at runtime.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: tie each module to focused unit tests and to browser E2E coverage where behavior is engine-dependent. State that generated library data and WASM artifacts are not hand-edited. Explain that absence of a browser API must produce supported/partial/unsupported/untestable style results rather than page-load prompts or crashes. Avoid duplicating app-specific rules; link conceptually to the app pages.",
+          "author": "web-playground maintainers"
+        }
+      ]
+    },
+    {
+      "title": "Capability Detection & Requirements Gating",
+      "purpose": "Explain exactly how browser capabilities are represented, probed, classified, aggregated, and enforced through checkRequirements before apps use advanced web platform features.",
+      "page_notes": [
+        {
+          "content": "Source priority: public_html/library/js/capabilities.js, feature-probe.js, requirements.js, environment.js, wasm-probes.js, wasm-probe-worker.js, webmcp.js, docs/browser-support.md, docs/webmcp.md, tests/unit/capabilities.test.js, feature-probe.test.js, requirements.test.js, environment.test.js, and tests/e2e/fixtures/requirements.*. These implementation files are mandatory context; do not write this page primarily from prose docs.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: document the capability registry shape and metadata, stable IDs, secure-context and Permissions Policy fields, codec uniqueness, probe execution and result taxonomy, summarizeFeatureProbes, detectCapability, checkRequirements required versus optional semantics, classifyReason/humanizeReason, browser/engine/OS inference including Servo and iOS WebKit, and how WebMCP exposes capability state experimentally. Include a data-flow diagram from registry/probe to requirement result to app boot decision.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: explain supported/partial/unsupported/untestable precisely, especially that untestable is not unsupported. Cover no-prompt-on-load, secure context, permission, gesture, hardware and embedding-policy dependence. Note that Playwright bundled engines are measurements, not universal browser promises, and all iOS browsers are WebKit. Mention probe-count drift risk and count actual executable definitions rather than copying stale prose.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Shared Runtime Platform"
+    },
+    {
+      "title": "Signed Storage & Save Data",
+      "purpose": "Document the canonical JSON, non-extractable HMAC key handling, signed envelope, rollback counter, status taxonomy, and app-level save wrappers used for tamper-evident browser persistence.",
+      "page_notes": [
+        {
+          "content": "Source priority: public_html/library/js/signed-storage.js, public_html/pong-battle/js/save.js, public_html/tsumiki/js/save.js, public_html/senko-hanabi/js/save.js, public_html/star-hopper/js/save.js, tests/unit/signed-storage.test.js, tests/unit/tsumiki-save.test.js, and app tests that assert save behavior. Use implementation as the contract source.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain canonicalJson accepted/rejected values, deterministic key ordering and circular/hole/symbol rejection; IndexedDB key-store creation/upgrade behavior; HMAC-SHA-256 key generation with extractable=false; envelope fields app/v/n/t/data/mac; verification order; statuses empty, ok, corrupt, key-missing, version-mismatch, rollback, tampered, unavailable; counter monotonicity; why the envelope is written before advancing the counter; and clear() semantics. Compare how individual app wrappers expose domain-specific save/load behavior.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: use tests/unit/signed-storage.test.js for tamper, rollback, malformed, unavailable, and canonicalization cases. Explain the honest threat model: this is tamper-evident client-side persistence, not server-backed integrity or secrecy; a user controls the browser environment. IndexedDB/localStorage/Web Crypto unavailability must surface as status or errors rather than silent data loss. Do not claim encryption or cross-device synchronization.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Shared Runtime Platform"
+    },
+    {
+      "title": "WebAssembly Platform & Toolchains",
+      "purpose": "Document Layer 1 feature probes, Layer 2 toolchain profiles, app-specific Rust WASM crates, build scripts, manifests, deterministic rebuild checks, binary artifacts, and execution constraints.",
+      "page_notes": [
+        {
+          "content": "Source priority: wasm/probes/*.wat, public_html/library/js/wasm-probes.js, wasm-probe-worker.js, wasm-toolchains.js, scripts/generate-wasm-probes.mjs, scripts/build-wasm-toolchains.sh, scripts/build-app-wasm.sh, scripts/write-wasm-toolchain-manifest.mjs, public_html/library/wasm/toolchains/manifest.json, wasm/toolchains/**, wasm/apps/baked-mochocho, senko-hanabi, star-hopper, docs/webassembly.md, tests/unit/toolchain-pins.test.js, and .github/workflows/wasm-toolchains.yml.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: separate four concepts that are often conflated: feature-specific Layer 1 WAT probes, toolchain capability profiles (Emscripten default/pthreads/simd/jspi/wasm64/C++ exceptions and Rust bindgen/wasi), app simulation crates compiled baseline+SIMD, and language-runtime WASM artifacts. Explain expected return-value execution, worker timeout behavior, JSPI/string-builtins/streaming special cases, cross-origin isolation for threads, manifest hashes/flags/toolchain versions, memory growth, no_std constraints, and deterministic byte-compare CI.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite tests/unit/toolchain-pins.test.js, wasm-toolchains workflow, Browser Features E2E, and docs/browser-support.md. State exact measured results only with engine/version context and prefer executable probe definitions over stale prose. Explain that headless environments, CSP, lack of cross-origin isolation, or missing worker support can change outcomes. Do not treat compile success as execution success; the probes compare returned values and failure stages.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Shared Runtime Platform"
+    },
+    {
+      "title": "Feature Data, WebMCP & Probes",
+      "purpose": "Document the generated web-platform feature dataset, capability reference pipeline, runtime feature probes, WASM probe integration, and experimental WebMCP tool exposure.",
+      "page_notes": [
+        {
+          "content": "Source priority: scripts/generate-feature-data.mjs, scripts/generate-capability-reference.mjs, scripts/markdown-table.mjs, public_html/library/data/web-features.json, docs/web-platform-features.md, docs/capability-reference.md, public_html/library/js/feature-probe.js, wasm-probes.js, wasm-toolchains.js, webmcp.js, docs/webmcp.md, tests/unit/generator.test.js, feature-probe.test.js, and tests/e2e/webmcp.spec.js.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain upstream inputs from @mdn/browser-compat-data and web-features, generated JSON/docs regeneration, how Browser Features consumes the dataset, how probe results roll up into summaries, how Layer 2 toolchain execution uses Layer 1 outcomes, and how registerTools exposes optional WebMCP tools. Cover the experimental origin-trial nature of WebMCP and the principle that the app must keep working when the API is absent.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite npm run generate, npm run check:generated, generator unit tests, Browser Features E2E, and the Chromium-only WebMCP test enabled with --enable-features=WebMCP. Distinguish generated reference documentation from hand-written operational docs. Do not claim WebMCP production availability until the owner enables and verifies an origin trial. State that dataset freshness depends on dependency pins and regeneration.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Shared Runtime Platform"
+    },
+    {
+      "title": "Application Architecture Patterns, UX & i18n",
+      "purpose": "Explain the shared application architecture used across games and demos: requirements-first boot, explicit statecharts, deterministic simulation, WebGPU/WebGL2 rendering, procedural audio, HMAC saves, iPhone/touch layout, and localization.",
+      "page_notes": [
+        {
+          "content": "Source priority: .agents/skills/building-browser-apps/SKILL.md, browser-app-ux/SKILL.md, browser-app-graphics/SKILL.md, browser-app-sound/SKILL.md, browser-app-wasm/SKILL.md, browser-app-saves/SKILL.md, docs/adding-an-app.md, public_html/library/css/base.css, and representative app modules such as baked-mochocho/js/statechart.js, senko-hanabi/js/statechart.js, pong-battle/js/statechart.js, star-hopper/js/input.js, and the app i18n.js files.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: compare the repeated app shape: index/app shell → checkRequirements → statechart phases → fixed-step or deterministic simulation → renderer abstraction with WebGPU preferred and WebGL2 fallback → procedural Web Audio cue/music engine → signed save wrapper → localized UI. Explain jobs-to-be-done, core loops, feedback budgets, iPhone portrait/landscape safe-area/touch constraints, adaptive resolution, audio unlock, original synthesized sound, no image/audio asset dependence in several apps, and when exceptions are justified.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: connect the pattern to unit statechart/sim/contrast tests, per-app Playwright specs, resource-policy tests, and visual checks at desktop and iPhone widths. Do not claim every app implements every default identically; identify per-app deviations on the child pages. Headless browsers may lack WebGPU adapters or audio output, so skips must be explicit rather than hidden.",
+          "author": "web-playground maintainers"
+        }
+      ]
+    },
+    {
+      "title": "Browser Features Explorer",
+      "purpose": "Document the Browser Features app itself: environment report, capability matrix, feature dataset browsing, permission-policy display, WASM probe/toolchain execution, result presentation, and engine-measurement limits.",
+      "page_notes": [
+        {
+          "content": "Source priority: public_html/browser-features/index.html, app.js, app.css, public_html/library/js/environment.js, capabilities.js, feature-probe.js, wasm-probes.js, wasm-toolchains.js, webmcp.js, public_html/library/data/web-features.json, docs/browser-support.md, docs/web-platform-features.md, tests/e2e/browser-features.spec.js, tests/e2e/webmcp.spec.js, and tests/servo files. The app implementation files are mandatory; do not build this page from package metadata.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain the UI sections and data flow: browser/environment detection, permission-policy inventory, capability registry rendering, generated feature dataset exploration, Layer 1 WASM probe execution, Layer 2 toolchain matrix, WebMCP optional tool surface, result detail reasons, and how users should interpret measurements. Include the distinction between compile/instantiate/execution/timeout/CSP/cross-origin-isolation failure stages.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite browser-features Playwright coverage and Servo WebDriver measurement. State current measured matrices only with exact engine versions and point readers to live results rather than freezing volatile numbers. Explain Servo's missing shared-memory WebAssembly threads and diagnostic CSP noise precisely. Physical device support, real Safari release channels, and enterprise policy-controlled browsers remain outside the automated matrix.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Application Architecture Patterns, UX & i18n"
+    },
+    {
+      "title": "Baked Mochocho",
+      "purpose": "Document the griddle-cake game's domain model, Rust/WASM simulation, tool and cavity interactions, rendering backends, procedural audio worklet, scoring, statechart, saves, localization, and tests.",
+      "page_notes": [
+        {
+          "content": "Source priority: public_html/baked-mochocho/index.html, app.js, app.css, js/statechart.js, js/sim.js, js/score.js, js/i18n.js, js/audio/engine.js, js/audio/music.js, js/audio/sizzle-worklet.js, js/render/*, wasm/apps/baked-mochocho/src/lib.rs, wasm/apps/baked-mochocho/Cargo.toml, public_html/baked-mochocho/wasm/*.wasm, docs/baked-mochocho.md, tests/unit/baked-mochocho*.test.js, and tests/e2e/baked-mochocho.spec.js. Do not use unrelated Tsumiki tests as context.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain app boot and statechart phases; the griddle/cake simulation contract and what is delegated to the Rust no_std WASM module versus JavaScript; tool/cavity interaction rules; score/judgement model; cakeview/scene abstraction; WebGPU WGSL and WebGL2 GLSL paths; audio engine/music/sizzle worklet; localization; PWA manifest/icon role; direct createSignedStore integration in app.js; and the exact input/render loop. Distinguish procedural assets from external assets.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite baked-mochocho sim, scene, contrast, and statechart unit tests plus its Playwright spec and resource-policy coverage. Explain that audio worklet and WebGPU paths may skip or fall back depending on browser/headless capabilities. Visual/feel verification at desktop and iPhone sizes remains important because unit tests cannot prove game feel. Do not overclaim physical-device testing.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Application Architecture Patterns, UX & i18n"
+    },
+    {
+      "title": "Tsumiki (Prefecture Stacking)",
+      "purpose": "Document the prefecture-stacking game: generated geometry data, Rapier physics, torii pedestal gameplay, groups/collection logic, input, rendering, adaptive audio, scoring, HMAC saves, and licensing.",
+      "page_notes": [
+        {
+          "content": "Source priority: public_html/tsumiki/index.html, app.js, app.css, js/game.js, geometry.js, groups.js, input.js, physics.js, renderer.js, renderer-webgpu.js, audio.js, score.js, save.js, ui.js, data/prefectures.json, vendor/rapier.js, vendor/rapier.LICENSE.txt, scripts/generate-prefecture-data.mjs, scripts/geo/ne-10m-admin-1-japan.geojson, tests/e2e/tsumiki.spec.js, tests/unit/tsumiki-data.test.js, tests/unit/tsumiki-groups.test.js, and tests/unit/tsumiki-save.test.js.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain the Natural Earth public-domain source-to-prefecture JSON pipeline, all-47-prefecture block catalog and grouping/collection rules, geometry normalization, Rapier WASM physics integration, torii pedestal objective, input model, WebGL2 renderer and WebGPU path, adaptive WebAudio score, scoring/save schema, and UI/HUD structure. Include licensing/provenance for Natural Earth and Rapier, and clarify which files are vendored or generated.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite data/group/save unit tests and Tsumiki E2E. Explain that physics behavior and visual feel cannot be proven by static data tests; browser and device testing matter. Do not edit generated prefecture JSON directly. Treat Rapier as vendored third-party code with attribution obligations. Mention mobile/touch and performance adaptation explicitly where implementation supports it.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Application Architecture Patterns, UX & i18n"
+    },
+    {
+      "title": "Senko Hanabi (Sparkler Simulator)",
+      "purpose": "Document the sparkler simulator's stage model, deterministic/perceived randomness contrast, Rust/WASM simulation, rendering, procedural audio, statistics, statechart, saves, and verification.",
+      "page_notes": [
+        {
+          "content": "Source priority: docs/senko-hanabi.md, public_html/senko-hanabi/index.html, app.js, app.css, js/statechart.js, sim.js, rng.js, save.js, stats.js, i18n.js, js/audio/engine.js, js/audio/music.js, js/render/*, wasm/apps/senko-hanabi/src/lib.rs, public_html/senko-hanabi/wasm/*.wasm, tests/unit/senko-hanabi*.test.js, and tests/e2e/senko-hanabi.spec.js.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain ignition through spark-stage evolution and final evaporation, the physical/thermal/micro-explosion model, the two random modes (Web Crypto TRNG versus game-style perceived randomness) and why they feel different, Rust WASM versus JS orchestration boundaries, ember/particle rendering in WebGPU/WebGL2, audio ambience/music, statistics collection, localization, and signed save usage. Include deterministic reproducibility constraints where RNG mode permits them.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite senko-hanabi sim and app unit tests plus E2E. Explain exactly what is statistically testable and what remains visual/auditory judgment. Headless browsers may not exercise audio or GPU paths. Do not claim physically exact realism; describe it as physics-grounded and cite implemented simplifications.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Application Architecture Patterns, UX & i18n"
+    },
+    {
+      "title": "Star Hopper",
+      "purpose": "Document the first-person floating-island platformer: input/camera model, 240 Hz simulation, world generation, pickups/combo scoring, rendering, HUD, audio, saves, and playability contracts.",
+      "page_notes": [
+        {
+          "content": "Source priority: public_html/star-hopper/index.html, app.js, app.css, js/input.js, sim.js, hud.js, save.js, i18n.js, js/audio/engine.js, js/audio/music.js, js/render/math.js, particles.js, renderer.js, shaders.js, sky-webgpu.js, wasm/apps/star-hopper/src/lib.rs, public_html/star-hopper/wasm/*.wasm, tests/unit/star-hopper*.test.js, and tests/e2e/star-hopper.spec.js.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain first-person pointer/input handling and touch/mouse differences, world generation and floating-island layout, Rust no_std 240 Hz substepped platforming physics, jump/collision/pickup/combo/run-state events, rendering math/particles/shaders/sky, HUD responsibilities, procedural music/effects, signed save usage, localization, and how WebGPU/WebGL2 or fallback behavior is selected. Include playability as a design contract, not only visuals.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite star-hopper sim/app unit tests and Playwright spec. Mention user-reported feel risks: mouse camera control and jump-gap playability need explicit contracts/tests, and automated tests cannot fully prove first-person comfort. WebGPU/audio behavior may be skipped headlessly. Physical iPhone feel is not verified by desktop engine CI.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Application Architecture Patterns, UX & i18n"
+    },
+    {
+      "title": "Prompt API Architecture & Sessions",
+      "purpose": "Document the Prompt API Lab shell, availability matrix, session statechart, message construction/validation, history persistence, error cases, privacy stance, UI design, and tests.",
+      "page_notes": [
+        {
+          "content": "Source priority: docs/prompt-api.md, public_html/prompt-api/index.html, app.js, app.css, js/availability-matrix.js, statechart.js, messages.js, history.js, error-cases.js, tests/e2e/prompt-api.spec.js, tests/unit/prompt-api-statechart.test.js, tests/unit/prompt-api-messages.test.js, tests/unit/prompt-api-history.test.js, tests/unit/prompt-api-error-cases.test.js, tests/unit/prompt-api-contrast.test.js, and availability-related fixtures. Keep tool-loop details on the child page.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain Chrome built-in Prompt API/LanguageModel availability detection and graceful unsupported states, session lifecycle states, message schema and validation, history storage/persistence boundaries, standardized error cases, UI layout/accessibility/contrast design, multimodal or structured-input entry points where implemented, and the separation between app shell orchestration and tool/structured-output logic. Include privacy implications of on-device prompting without overstating browser guarantees.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite the focused unit tests and Playwright fake LanguageModel fixture. Explain that Chrome availability varies by version, flags, device, and policy; unsupported/unavailable states are product behavior, not test failure. Do not claim all Chrome installations expose the API or that prompts never leave the device unless the browser API contract proves it.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Application Architecture Patterns, UX & i18n"
+    },
+    {
+      "title": "Prompt Tool Loop & Structured Output",
+      "purpose": "Document the Prompt API Lab's iterative tool loop, safe calculator, schema validation, structured output flow, fake model fixture, and unit/E2E verification.",
+      "page_notes": [
+        {
+          "content": "Source priority: public_html/prompt-api/js/tool-loop.js, calc.js, schema-validate.js, app.js integration points, tests/e2e/fixtures/fake-language-model.js, tests/unit/prompt-api-tool-loop.test.js, prompt-api-calc.test.js, prompt-api-schema.test.js, prompt-api-statechart.test.js, and tests/e2e/prompt-api.spec.js.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain the exact tool iteration protocol, stop conditions, error propagation, assistant/tool message construction, safe expression parsing/evaluation in calc.js without eval, JSON/schema validation behavior, how structured output requests are formed and validated, and how the fake LanguageModel fixture simulates responses for deterministic browser tests. Diagram the model ↔ tool-loop ↔ validator ↔ UI flow.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite unit coverage for calculation, schema validation, tool-loop iteration, and statechart integration, plus E2E use of fake model responses. Clarify that the fake fixture validates app logic but not real model quality, latency, safety, or availability. Do not describe calc.js as a general JavaScript evaluator; its safety comes from a restricted expression implementation.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Prompt API Architecture & Sessions"
+    },
+    {
+      "title": "Ruby.wasm Playground",
+      "purpose": "Document the CRuby WASI playground: worker isolation, ruby.wasm artifact loading, DOM bridge, prelude and JS compatibility layer, canvas/audio API, snippets, sharing, error handling, and Ruby 4.0-specific behavior.",
+      "page_notes": [
+        {
+          "content": "Source priority: public_html/ruby-wasm/index.html, app.js, app.css, worker.js, dom-bridge.js, prelude.rb, js-compat.rb, snippets.js, ruby+stdlib.wasm.gz, vendor/browser.umd.js, tests/e2e/ruby-wasm.spec.js, and docs/maintenance.md Ruby runtime update entries. Also use upstream license/notice references where applicable.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain the browser UI ↔ worker ↔ ruby.wasm WASI VM architecture, boot sequence, async evaluation/message protocol, stdout/stderr/error capture, DOM bridge and eval-free compatibility constraints, prelude-provided canvas/audio/browser APIs, snippet gallery and share encoding, memory/execution limits, and the difference between CRuby semantics and the browser sandbox. Include Ruby 4.0 adoption decisions such as new core features, missing stdlib gems, unimplemented Ractor/ZJIT/Box behavior, and why stable ruby.wasm artifacts are used.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite ruby-wasm Playwright tests and maintenance verification notes. Explain that the compressed artifact is a vendored runtime binary whose behavior must be tested, not inferred from version numbers. Browser worker restrictions, CSP, memory, and WASI capabilities constrain what Ruby code can do. Do not claim native sockets/process control or full stdlib parity.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Application Architecture Patterns, UX & i18n"
+    },
+    {
+      "title": "mruby.wasm Playground",
+      "purpose": "Document the official mruby playground: custom embedding ABI, host.c/build_config.rb, worker protocol, browser stage/audio bridge, snippets/share codec, artifact size and licensing, build pipeline, and mruby 4.1 decisions.",
+      "page_notes": [
+        {
+          "content": "Source priority: docs/mruby-wasm.md, public_html/mruby-wasm/index.html, app.js, app.css, worker.js, share-codec.js, snippets.js, public_html/mruby-wasm/mruby-playground.js and mruby-playground.wasm, wasm/apps/mruby-playground/host.c, build_config.rb, build_config.rb.lock, scripts/build-mruby-wasm.sh, tests/e2e/mruby-wasm.spec.js, tests/unit/mruby-wasm.test.js, THIRD_PARTY_NOTICES.md, public_html/mruby-wasm/mruby.LICENSE.txt, mruby-compiler2.LICENSE.txt, prism.LICENSE.txt, and prism-utf8.LICENSE.txt.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain how the custom C host embeds mruby, the exported ABI and JS glue, worker execution lifecycle, stdout/stderr/exception propagation, browser canvas/audio/input bridge, MEMFS or filesystem limitations, snippets/share encoding, compile-time feature selection, artifact size budget, POSIX ports requirement, regexp and Process.clock_gettime support, mruby 4.1 security/behavior updates, and intentionally omitted features such as Ruby-level require and process/socket exposure.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite unit feature-matrix tests, E2E tests, license assertions, deterministic build scripts, and maintenance notes. Highlight the UTF-8 string-mode decision precisely: MRB_UTF8_STRING is deferred because mruby 4.1.0 String#insert remains byte-offset based while length/index are character-based, causing corruption risk; do not describe this as a generic dislike of UTF-8. State artifact-size and browser-sandbox constraints explicitly.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Application Architecture Patterns, UX & i18n"
+    },
+    {
+      "title": "mruby/c Playground Architecture",
+      "purpose": "Document the mruby/c playground's browser architecture: separate compiler and runtime workers, RITE0400 bytecode flow, VM lifecycle, cooperative scheduling, memory statistics, canvas/sound/input bridge, snippets, and user-facing limitations.",
+      "page_notes": [
+        {
+          "content": "Source priority: docs/mrubyc-wasm.md, public_html/mrubyc-wasm/index.html, app.js, app.css, compiler-worker.js, runtime-worker.js, share-codec.js, snippets.js, public_html/mrubyc-wasm/mrbc-runner.js, mrbc-runner.wasm, mrubyc-playground.js, and mrubyc-playground.wasm, tests/e2e/mrubyc-wasm.spec.js, tests/unit/mrubyc-wasm.test.js, and the mruby/c host sources. Keep deep build/toolchain detail on the child page.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain the two-stage pipeline Ruby source → mrbc compiler worker → RITE0400 bytecode → mruby/c runtime worker → browser-visible output. Cover message protocol, compile/runtime error separation, cooperative scheduling and polling input, memory statistics, 64 KiB-class embedded VM positioning, canvas/sound/input bridge, snippet/share behavior, cancellation/reset lifecycle, and how mruby/c differs semantically and operationally from both CRuby and mruby.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite mrubyc unit and E2E tests including scheduling/interop checks. Explain that mruby/c compatibility is narrower than full Ruby and that bytecode format/version compatibility must be proven rather than assumed. Browser worker cancellation and memory growth are operational constraints. Do not conflate mruby compiler output with mruby/c VM implementation or treat the two runtime workers as interchangeable.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Application Architecture Patterns, UX & i18n"
+    },
+    {
+      "title": "mruby/c Compiler, Runtime & Toolchain",
+      "purpose": "Document the exact mruby/c compiler/runtime build system, host C embedding, RITE0400 alignment, memory bounds, Math support and patch, artifact sizes, licenses, and maintenance decisions.",
+      "page_notes": [
+        {
+          "content": "Source priority: wasm/apps/mrubyc-playground/host.c, mrbc-build_config.rb, mrbc-build_config.rb.lock, mrubyc-math-log.patch, scripts/build-mrubyc-wasm.sh, public_html/mrubyc-wasm/mrbc-runner.wasm, mrubyc-playground.wasm, license texts, tests/unit/mrubyc-wasm.test.js, docs/maintenance.md mruby/c entries, and THIRD_PARTY_NOTICES.md.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain how mrbc and the mruby/c VM are compiled separately, why mruby 4.1 mrbc remains compatible only after dump.h/ops.h/RITE0400 verification, the mruby 4.1 build output path change, libmruby.a linking, memory initialization/growth bounds, MRBC_USE_MATH adoption, the reviewed Math.log base patch, artifact raw/gzip size tradeoffs, license notices for mruby/mruby-compiler2/Prism/prism-utf8, and what remains deliberately unevaluated such as UTF-8 string mode.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite unit tests for artifact presence/licenses/feature matrix, build script reproducibility, and maintenance entries recording measured byte sizes. Stress that bytecode compatibility is an explicit verification result for the pinned versions, not a permanent guarantee. Do not hide the local patch or describe upstream behavior as fixed unless the patch is actually applied and tested.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "mruby/c Playground Architecture"
+    },
+    {
+      "title": "PONG Overview & Application Shell",
+      "purpose": "Document PONG Programming Battle's product concept, application shell, statechart, deploy/picker/trace/watch UI, orchestration loop, error recovery, localization, and player-facing programming workflow.",
+      "page_notes": [
+        {
+          "content": "Source priority: docs/pong-battle.md, public_html/pong-battle/index.html, js/app.js, js/statechart.js, js/brains.js, js/brain-host.js, brain-worker.js, js/save.js, js/i18n.js, app.css, tests/e2e/pong-battle.spec.js, and tests/unit/pong-battle-sim.test.js. Keep simulation, Ruby SDK, and rendering details on child pages.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain the programming-battle loop: choose/edit Ruby brain → deploy into sandboxed Ruby worker → deterministic match → inspect trace/watch/state → iterate. Cover statechart phases, main-thread orchestration, picker/deploy flow, fault supervision and recovery, localization, save usage, arcade UX, and how the shell isolates simulation/rendering/brain concerns. Include accessibility/responsive considerations where implemented.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite PONG E2E and unit tests, emphasizing that tests must not play long real-time matches because every E2E test has a 30-second budget. Explain worker fault behavior honestly and avoid claiming arbitrary Ruby code is fully safe merely because it runs in a Worker/WASM sandbox; browser resources and user-machine cost still matter.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Application Architecture Patterns, UX & i18n"
+    },
+    {
+      "title": "PONG Deterministic Simulation",
+      "purpose": "Document PONG's fixed-step deterministic physics, paddle/ball/court rules, rally escalation, stamina cost, scoring, serve/dead-ball states, RNG boundaries, and simulation tests.",
+      "page_notes": [
+        {
+          "content": "Source priority: public_html/pong-battle/js/sim.js, js/statechart.js integration points, tests/unit/pong-battle-sim.test.js, docs/pong-battle.md, and public_html/pong-battle/ruby/pong_kit.rb where the Ruby-visible rules mirror the simulation.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain fixed-step update ordering, deterministic state transitions, court/paddle/ball geometry, collision response, serve management, ball dead states, rally escalation and speed caps, stamina/movement cost, scoring/win logic, input abstraction from Ruby brain commands, and what state is exposed to brains versus hidden. Include a state/data-flow diagram and connect deterministic behavior to reproducible matches and fair competition.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite pong-battle-sim unit contracts. Explain that determinism depends on using the fixed-step simulation correctly and controlling randomness/inputs; rendering frame rate must not alter physics. Do not infer rules from the Ruby SDK alone because the JS simulation is authoritative unless implementation explicitly delegates otherwise.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "PONG Overview & Application Shell"
+    },
+    {
+      "title": "PONG Ruby Runtime, SDK & Brains",
+      "purpose": "Document the Ruby brain runtime, worker supervision, Battle.load_brain/Battle.tick protocol, pong_kit.rb SDK, sample brains, enemy ladder, serialization constraints, and fault handling.",
+      "page_notes": [
+        {
+          "content": "Source priority: public_html/pong-battle/brain-worker.js, js/brain-host.js, js/brains.js, ruby/pong_kit.rb, ruby/samples/*.rb, ruby/enemy/*.rb, tests/e2e/pong-battle.spec.js, and relevant app orchestration code. Include all enemy files, not only nova.rb, when explaining the ladder.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain CRuby WASI worker boot, source loading, Battle.load_brain and Battle.tick protocol, object/state serialization across worker boundaries, timing/error/fault supervision, BrainHost restart or failure policy, the pong_kit.rb domain classes and DSL, prediction helpers, sample brain strategies, and enemy ladder progression Rookie → Club → Ace → NOVA. Clarify what Ruby authors can and cannot access in the browser sandbox.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite E2E coverage for deploying/running brains and unit/simulation coverage where applicable. Explain timeout, exception, syntax-error, and non-serializable-return handling precisely from implementation. Avoid promising arbitrary Ruby safety or perfect isolation; document resource/cost controls and failure behavior instead.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "PONG Overview & Application Shell"
+    },
+    {
+      "title": "PONG Rendering, Audio & UX",
+      "purpose": "Document PONG's backend-neutral scene model, WebGL2/WebGPU renderers, procedural audio, arcade visual design, localization, responsive layout, and verification boundaries.",
+      "page_notes": [
+        {
+          "content": "Source priority: public_html/pong-battle/js/scene.js, render-webgl2.js, render-webgpu.js, audio.js, i18n.js, app.css, index.html, and tests/e2e/pong-battle.spec.js. Use simulation page for physics rather than duplicating it here.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain how scene.js decouples match state from renderer backends, instanced WebGL2 drawing, WebGPU pipeline/bind-group/shader structure, fallback selection, resize/device-pixel-ratio handling, visual effects, audio cue/music synthesis and unlock, localized text, arcade CSS/theme, responsive/touch behavior, and trace/watch UI presentation. Include a diagram from simulation state to scene model to GPU backends and audio cues.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite E2E/resource-policy coverage and note that WebGPU/audio paths may skip in headless engines. Visual quality, input feel, and performance need manual/device verification beyond CI. Do not claim feature parity between backends unless implementation and tests demonstrate it; describe fallback differences explicitly.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "PONG Overview & Application Shell"
+    },
+    {
+      "title": "Testing & Static Quality Gates",
+      "purpose": "Document the static analysis, formatting, documentation-link, external-resource, unit-test, generated-artifact, license/notice, and test-budget gates that protect the repository before browser E2E runs.",
+      "page_notes": [
+        {
+          "content": "Source priority: package.json, eslint.config.js, .prettierrc.json, .prettierignore, scripts/check-doc-links.mjs, check-external-resources.mjs, tests/unit/*.test.js, tests/unit/fixtures/external-resources/**, tests/pages.mjs, docs/maintenance.md, THIRD_PARTY_NOTICES.md, and AGENTS.md definition of done.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain npm run lint composition, ESLint flat config and globals/worklet handling, Prettier scope/ignores, markdown link validation, static resource parser and fixture expectations, generated-artifact determinism, Node test runner unit layout, license/notice assertions, exact toolchain pin checks, the 30-second per-E2E budget philosophy, and why long gameplay flows belong in simulation/rules unit tests rather than real-time browser tests.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: describe the local tier matrix from AGENTS.md and when full npm test is mandatory. Do not present unit/static checks as sufficient for rendering, audio, cross-browser, or production behavior. Mention that generated outputs must be regenerated and reviewed, not hand-edited to satisfy git diff.",
+          "author": "web-playground maintainers"
+        }
+      ]
+    },
+    {
+      "title": "Browser E2E & Servo Testing",
+      "purpose": "Document Playwright Chromium/WebKit/Firefox E2E, dynamic page discovery, CSP/resource-policy capture, app-specific specs, WebMCP testing, pinned Servo WebDriver harness, diagnostics, and engine-specific pitfalls.",
+      "page_notes": [
+        {
+          "content": "Source priority: playwright.config.js, tests/pages.mjs, tests/e2e/*.spec.js, tests/e2e/csp-violations.js, tests/e2e/fixtures/**, tests/servo/run.mjs, webdriver.mjs, userscripts/probe.user.js, servo-version.json, scripts/fetch-servo.mjs, docs/browser-support.md, and .agents/skills/maintaining-web-playground/SKILL.md.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain Playwright projects and bundled engines, the local static server on port 4173, dynamic page discovery, per-app specs, resource-policy request/WebSocket/CSP/page-error observation, exact CSP diagnostic handling, fake LanguageModel use, WebMCP feature-flag test, Servo download pinning and sha256, minimal synchronous WebDriver client, probe userscript, one-session-per-process constraint, diagnostics.json, and why Servo is a distinct engine measurement rather than a Playwright project.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: include engine-specific pitfalls: headless WebGPU/audio skips, Playwright WebKit screenshot stylesheet timing, Servo lacking SharedArrayBuffer and emitting diagnostic inline CSS violations, strict-mode locator ambiguity with multiple canvases, and stale local servers serving old files. State that Servo UA contains a Servo token and that engine results do not guarantee physical device behavior.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Testing & Static Quality Gates"
+    },
+    {
+      "title": "Maintenance, Operations & Glossary",
+      "purpose": "Document operational maintenance knowledge: dependency/toolchain review practice, browser support interpretation, device-testing guidance, troubleshooting matrix, maintenance decisions, and project glossary.",
+      "page_notes": [
+        {
+          "content": "Source priority: docs/maintenance.md, docs/browser-support.md, docs/device-testing.md, docs/troubleshooting.md, docs/glossary.md, docs/ci-cd.md, docs/cloudflare-pages.md, SECURITY.md, and relevant AGENTS.md pitfall entries. Use maintenance.md as a decision log, not merely as changelog prose.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain how dependency updates are evaluated with complete changelogs and adopted/deferred decisions, current important runtime/toolchain decisions (Ruby 4.0, mruby 4.1, mruby/c RITE0400/Math/UTF-8 posture, Node/Rust/Playwright updates), browser-support matrices, device OS-to-engine mapping, common troubleshooting symptoms and fixes, owner-managed Cloudflare settings, and stable vocabulary. The glossary should align with the trilingual terminology in repo_notes.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: make clear that maintenance.md entries are dated decision records, not eternal guarantees. Support matrices are measurements for exact engine versions. Device testing requires real hardware and owner action; do not infer iPhone behavior from desktop Chromium. Troubleshooting should direct readers to fix causes rather than bypass gates.",
+          "author": "web-playground maintainers"
+        }
+      ]
+    },
+    {
+      "title": "Generators, Data Pipelines & CI/CD",
+      "purpose": "Document generator scripts, data provenance, reproducibility checks, workflow architecture, Dependabot generated refresh, security automation, WASM rebuild pipelines, and deployment smoke automation.",
+      "page_notes": [
+        {
+          "content": "Source priority: scripts/generate-feature-data.mjs, generate-wasm-probes.mjs, generate-capability-reference.mjs, generate-prefecture-data.mjs, markdown-table.mjs, check-doc-links.mjs, check-external-resources.mjs, fetch-servo.mjs, serve.mjs, build-wasm-toolchains.sh, build-app-wasm.sh, write-wasm-toolchain-manifest.mjs, package.json, .github/dependabot.yml, .github/workflows/*.yml, docs/ci-cd.md, and docs/maintenance.md.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain each generator's inputs/outputs and provenance: web-features/BCD dataset, WAT-to-WASM probes, capability reference, Natural Earth prefecture JSON, toolchain manifest, prefecture geometry, local serve behavior, and Servo fetching. Then map workflows: ci.yml matrix and ci-ok, CodeQL, workflow lint, dependency review, Scorecard, WASM toolchains byte-compare, native builds, deployment smoke, and the tightly gated dependabot-generated pull_request_target regeneration workflow. Include trigger, permissions, and security rationale.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite npm run generate/check:generated, workflow-lint zizmor/actionlint, and workflow files themselves. Explain that GitHub pull_request workflows can occasionally be absent for some bot-created branches and may need manual dispatch, while Cloudflare Pages can still build. Never present dependabot pull_request_target as generally safe; document its exact actor/same-repo/path restrictions.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Maintenance, Operations & Glossary"
+    },
+    {
+      "title": "Hosting & Native Packaging",
+      "purpose": "Document Cloudflare Pages hosting, security header parity, deployment smoke tests, Electron/Tauri/Wails shells, native header serving semantics, build requirements, limitations, and production caveats.",
+      "page_notes": [
+        {
+          "content": "Source priority: docs/cloudflare-pages.md, docs/native-apps.md, native/README.md, native/headers.json, native/electron/main.js, preload.cjs, serve.mjs, package.json, electron-builder.yml, native/tauri/src-tauri/**, native/wails/main.go, headers.go, go.mod, public_html/_headers, tests/unit/native-headers.test.js, headers.test.js, .github/workflows/native-build.yml, and deploy-smoke.yml.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Technical depth: explain static Cloudflare Pages deployment and owner-managed custom domain/DNS, exact _headers contract, native/headers.json parity, Electron loopback server preserving MIME/headers, Tauri custom scheme header allowlist and WebKitGTK constraints, Wails internal asset handler in Go, GET/HEAD-only/405/traversal-clamp semantics, cross-origin isolation differences, build prerequisites, and CI coverage. Include production deploy-smoke sequencing that waits for non-HTML assets to match the commit before testing headers/resource policy.",
+          "author": "web-playground maintainers"
+        },
+        {
+          "content": "Verification and caveats: cite native header unit tests, native-build workflow, and deploy-smoke workflow. Explicitly say installer artifacts are not fully exercised in CI where documented, WebKitGTK custom schemes lack cross-origin isolation so wasm threads are genuinely unsupported, and Cloudflare dashboard rewriting features can invalidate local assumptions. Production verification must inspect the live deployment rather than relying only on repository CI.",
+          "author": "web-playground maintainers"
+        }
+      ],
+      "parent": "Maintenance, Operations & Glossary"
+    }
+  ]
+}
